@@ -52,7 +52,8 @@ interface AppState {
     opportunityId: string,
     opportunityTitle: string,
     status: ApplicationTrackingStatus,
-    notes?: string
+    notes?: string,
+    renewalDate?: string
   ) => void;
   removeOpportunityTracking: (opportunityId: string) => void;
   messages: VoiceMessage[];
@@ -421,7 +422,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     opportunityId: string,
     opportunityTitle: string,
     status: ApplicationTrackingStatus,
-    notes?: string
+    notes?: string,
+    renewalDate?: string
   ) => {
     setApplicationTracking((prev) => {
       const existing = prev[opportunityId];
@@ -431,6 +433,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         status,
         notes: notes !== undefined ? notes : existing?.notes || "",
         updatedAt: new Date().toISOString(),
+        renewalDate:
+          renewalDate !== undefined ? renewalDate : existing?.renewalDate,
       };
       if (user && supabaseConfigured) {
         const supabase = createSupabaseClient();

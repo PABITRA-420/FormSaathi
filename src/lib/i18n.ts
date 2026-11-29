@@ -53,6 +53,7 @@ export const UI_TEXT = {
     documents: { en: "Document Checklist", hi: "दस्तावेज़ सूची", bn: "নথিপত্র তালিকা" },
     assistant: { en: "Application Assistant", hi: "आवेदन सहायक", bn: "আবেদন সহায়ক" },
     progress: { en: "My Progress", hi: "मेरी प्रगति", bn: "আমার অগ্রগতি" },
+    helpdesk: { en: "Helpdesk Mode", hi: "हेल्पडेस्क मोड", bn: "হেল্পডেস্ক মোড" },
     help: { en: "Help & Support", hi: "सहायता", bn: "সাহায্য ও সহায়তা" },
   },
   hero: {
