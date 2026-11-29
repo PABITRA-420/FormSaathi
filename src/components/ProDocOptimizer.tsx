@@ -1,0 +1,292 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import {
+  CheckCircle2,
+  Crown,
+  Download,
+  FileCheck,
+  Lock,
+  Sparkles,
+  Upload,
+  AlertTriangle,
+} from "lucide-react";
+import { useApp } from "@/context/AppContext";
+
+interface PortalPreset {
+  id: string;
+  label: string;
+  maxKb: number;
+  maxWidth: number;
+  accepts: "image" | "any";
+}
+
+const PORTAL_PRESETS: PortalPreset[] = [
+  {
+    id: "passport-photo",
+    label: "Passport Photo (20–50 KB)",
+    maxKb: 50,
+    maxWidth: 420,
+    accepts: "image",
+  },
+  {
+    id: "signature",
+    label: "Signature Scan (10–20 KB)",
+    maxKb: 20,
+    maxWidth: 320,
+    accepts: "image",
+  },
+  {
+    id: "nsp-doc",
+    label: "NSP Portal Scan (≤ 200 KB)",
+    maxKb: 200,
+    maxWidth: 1200,
+    accepts: "any",
+  },
+  {
+    id: "svmcm-doc",
+    label: "SVMCM Portal Scan (≤ 400 KB)",
+    maxKb: 400,
+    maxWidth: 1400,
+    accepts: "any",
+  },
+];
+
+export function ProDocOptimizer() {
+  const { isPro, showToast } = useApp();
+  const [presetId, setPresetId] = useState<string>(PORTAL_PRESETS[0].id);
+  const [fileInfo, setFileInfo] = useState<{
+    name: string;
+    sizeKb: number;
+    type: string;
+    width?: number;
+    height?: number;
+    file: File;
+  } | null>(null);
+  const [optimizing, setOptimizing] = useState(false);
+  const [optimizedUrl, setOptimizedUrl] = useState<string | null>(null);
+  const [optimizedKb, setOptimizedKb] = useState<number | null>(null);
+
+  const preset =
+    PORTAL_PRESETS.find((p) => p.id === presetId) || PORTAL_PRESETS[0];
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setOptimizedUrl(null);
+    setOptimizedKb(null);
+
+    const sizeKb = Math.round((file.size / 1024) * 10) / 10;
+
+    if (file.type.startsWith("image/")) {
+      const img = new window.Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        setFileInfo({
+          name: file.name,
+          sizeKb,
+          type: file.type,
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+          file,
+        });
+        URL.revokeObjectURL(objUrl);
+      };
+      img.onerror = () => {
+        setFileInfo({ name: file.name, sizeKb, type: file.type, file });
+        URL.revokeObjectURL(objUrl);
+      };
+      img.src = objUrl;
+    } else {
+      setFileInfo({ name: file.name, sizeKb, type: file.type, file });
+    }
+  };
+
+  const handleOptimizeImage = async () => {
+    if (!isPro || !fileInfo || !fileInfo.file.type.startsWith("image/")) return;
+
+    setOptimizing(true);
+    try {
+      const img = new window.Image();
+      const objUrl = URL.createObjectURL(fileInfo.file);
+
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error("Could not read image"));
+        img.src = objUrl;
+      });
+
+      const scale = Math.min(1, preset.maxWidth / img.naturalWidth);
+      const targetW = Math.max(100, Math.round(img.naturalWidth * scale));
+      const targetH = Math.max(100, Math.round(img.naturalHeight * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas unavailable");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      URL.revokeObjectURL(objUrl);
+
+      let quality = 0.88;
+      let blob: Blob | null = null;
+      while (quality >= 0.3) {
+        blob = await new Promise<Blob | null>((res) =>
+          canvas.toBlob((b) => res(b), "image/jpeg", quality)
+        );
+        if (blob && blob.size / 1024 <= preset.maxKb) break;
+        quality -= 0.1;
+      }
+
+      if (!blob) throw new Error("Compression failed");
+
+      const outUrl = URL.createObjectURL(blob);
+      const outKb = Math.round((blob.size / 1024) * 10) / 10;
+      setOptimizedUrl(outUrl);
+      setOptimizedKb(outKb);
+      showToast("Optimized locally", `Reduced to ${outKb} KB`, "success");
+    } catch {
+      showToast("Optimization failed", "Please try a JPG or PNG image.", "warning");
+    } finally {
+      setOptimizing(false);
+    }
+  };
+
+  const isWithinLimit = fileInfo ? fileInfo.sizeKb <= preset.maxKb : null;
+
+  return (
+    <section className="rounded-3xl bg-white border border-indigo-100 p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 mb-1">
+            <Crown className="w-3 h-3" />
+            Pro Feature • 100% Browser-Only
+          </div>
+          <h2 className="text-lg font-extrabold text-indigo-950 flex items-center gap-2">
+            <FileCheck className="w-5 h-5 text-indigo-600" />
+            Portal Document Size &amp; Photo Optimizer
+          </h2>
+          <p className="text-xs text-slate-600 mt-0.5">
+            Check file KB limits locally. Pro members can auto-compress photos &amp; scans to exact portal specs without uploading to any server.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="block text-xs font-bold text-indigo-950 mb-1">
+            Select Portal Preset
+          </label>
+          <select
+            value={presetId}
+            onChange={(e) => {
+              setPresetId(e.target.value);
+              setOptimizedUrl(null);
+            }}
+            className="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs font-semibold text-indigo-950"
+          >
+            {PORTAL_PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-indigo-950 mb-1">
+            Check Local File (Never Uploaded)
+          </label>
+          <label className="flex items-center justify-center gap-2 w-full rounded-xl border border-dashed border-indigo-300 bg-indigo-50/30 hover:bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-800 cursor-pointer">
+            <Upload className="w-3.5 h-3.5" />
+            <span>{fileInfo ? fileInfo.name : "Choose JPG, PNG, or PDF"}</span>
+            <input
+              type="file"
+              accept="image/*,.pdf"
+              onChange={handleFileSelect}
+              className="hidden"
+            />
+          </label>
+        </div>
+      </div>
+
+      {fileInfo && (
+        <div
+          className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
+            isWithinLimit
+              ? "bg-emerald-50/70 border-emerald-200 text-emerald-900"
+              : "bg-amber-50/80 border-amber-200 text-amber-950"
+          }`}
+        >
+          <div className="space-y-0.5">
+            <p className="font-bold flex items-center gap-1.5">
+              {isWithinLimit ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  Passes {preset.label} ({fileInfo.sizeKb} KB)
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="w-4 h-4 text-amber-600" />
+                  Too large: {fileInfo.sizeKb} KB (Portal limit: {preset.maxKb} KB)
+                </>
+              )}
+            </p>
+            {fileInfo.width && fileInfo.height && (
+              <p className="text-[11px] opacity-80">
+                Dimensions: {fileInfo.width} × {fileInfo.height} px
+              </p>
+            )}
+          </div>
+
+          {fileInfo.file.type.startsWith("image/") && (
+            isPro ? (
+              <button
+                type="button"
+                disabled={optimizing}
+                onClick={() => void handleOptimizeImage()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs cursor-pointer shrink-0"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                {optimizing ? "Optimizing..." : `Auto-Compress ≤ ${preset.maxKb} KB`}
+              </button>
+            ) : (
+              <Link
+                href="/pro"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shrink-0"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                Unlock Auto-Compress (Pro)
+              </Link>
+            )
+          )}
+        </div>
+      )}
+
+      {optimizedUrl && optimizedKb !== null && (
+        <div className="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div>
+            <p className="font-bold text-indigo-950">
+              Optimized Ready: {optimizedKb} KB (JPG)
+            </p>
+            <p className="text-indigo-700 text-[11px]">
+              Processed 100% locally in your browser.
+            </p>
+          </div>
+          <a
+            href={optimizedUrl}
+            download={`optimized-${fileInfo?.name.replace(/\.[^.]+$/, "") || "doc"}.jpg`}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download Optimized JPG
+          </a>
+        </div>
+      )}
+    </section>
+  );
+}

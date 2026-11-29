@@ -1,14 +1,20 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Building2,
   CheckCircle2,
   Copy,
+  Crown,
+  Download,
   ExternalLink,
+  History,
+  Lock,
   Printer,
   RotateCcw,
   ShieldAlert,
+  Upload,
 } from "lucide-react";
 import {
   COURSE_OPTIONS,
@@ -37,13 +43,28 @@ const INITIAL_DESK_PROFILE: StudentProfile = {
   skills: "",
 };
 
+interface BatchRowResult {
+  name: string;
+  state: string;
+  course: string;
+  matchCount: number;
+  topSchemes: string;
+}
+
 export default function HelpdeskPage() {
-  const { lang, showToast } = useApp();
+  const { lang, isPro, showToast } = useApp();
   const [deskProfile, setDeskProfile] =
     useState<StudentProfile>(INITIAL_DESK_PROFILE);
   const [includeVerify, setIncludeVerify] = useState(false);
   const [scholarships, setScholarships] = useState<NormalizedScholarship[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Helpdesk Pro states
+  const [deskBrand, setDeskBrand] = useState("");
+  const [shiftHistory, setShiftHistory] = useState<
+    Array<{ id: string; label: string; profile: StudentProfile; count: number }>
+  >([]);
+  const [batchResults, setBatchResults] = useState<BatchRowResult[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -52,7 +73,9 @@ export default function HelpdeskPage() {
       .then((data) => {
         if (!active) return;
         if (Array.isArray(data?.scholarships)) {
-          setScholarships(data.scholarships.filter((s: NormalizedScholarship) => !s.isDemo));
+          setScholarships(
+            data.scholarships.filter((s: NormalizedScholarship) => !s.isDemo)
+          );
         }
         setLoading(false);
       })
@@ -81,8 +104,11 @@ export default function HelpdeskPage() {
   }, [scholarships, deskProfile, includeVerify]);
 
   const handleCopySlip = async () => {
+    const header = deskBrand.trim()
+      ? `${deskBrand.trim()} — FormSaathi Helpdesk Slip`
+      : "FormSaathi Helpdesk Slip";
     const lines = [
-      `FormSaathi Helpdesk Slip (${deskProfile.state} | ${deskProfile.course} ${deskProfile.year} | ${deskProfile.category} | ${deskProfile.annualIncome})`,
+      `${header} (${deskProfile.name ? `${deskProfile.name} | ` : ""}${deskProfile.state} | ${deskProfile.course} ${deskProfile.year} | ${deskProfile.category} | ${deskProfile.annualIncome})`,
       "",
       ...results.slice(0, 8).map(({ sch }, idx) => {
         const s3 = getPlainLanguageSummary(sch, lang);
@@ -97,6 +123,100 @@ export default function HelpdeskPage() {
     }
   };
 
+  const handleSaveToShift = () => {
+    if (!isPro) return;
+    const label = `${deskProfile.name || "Walk-in Student"} (${deskProfile.course}, ${deskProfile.state})`;
+    setShiftHistory((prev) => [
+      {
+        id: `shift-${Date.now()}`,
+        label,
+        profile: { ...deskProfile },
+        count: results.length,
+      },
+      ...prev.slice(0, 9),
+    ]);
+    showToast("Saved to shift history", label, "success");
+  };
+
+  const handleBatchCsv = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isPro) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || "");
+      const lines = text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length < 2) {
+        showToast("Empty CSV", "Include header + at least 1 student row.", "warning");
+        return;
+      }
+
+      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      const rows: BatchRowResult[] = lines.slice(1, 101).map((line, idx) => {
+        const cols = line.split(",").map((c) => c.trim());
+        const getCol = (k: string, fallback: string) => {
+          const pos = headers.indexOf(k);
+          return pos >= 0 && cols[pos] ? cols[pos] : fallback;
+        };
+
+        const rowProfile: StudentProfile = {
+          ...INITIAL_DESK_PROFILE,
+          name: getCol("name", `Student ${idx + 1}`),
+          state: getCol("state", "West Bengal"),
+          course: getCol("course", "B.Tech"),
+          year: getCol("year", "1st Year"),
+          annualIncome: getCol("income", "Below ₹2.5 Lakh"),
+          category: getCol("category", "General") as StudentProfile["category"],
+          institutionType: getCol("institution", "Government") as StudentProfile["institutionType"],
+        };
+
+        const matched = scholarships.filter(
+          (sch) =>
+            matchNormalizedScholarship(rowProfile, sch).status === "INDICATIVE_MATCH"
+        );
+
+        return {
+          name: rowProfile.name,
+          state: rowProfile.state,
+          course: rowProfile.course,
+          matchCount: matched.length,
+          topSchemes: matched
+            .slice(0, 3)
+            .map((m) => m.title)
+            .join(" | "),
+        };
+      });
+
+      setBatchResults(rows);
+      showToast("Batch CSV processed", `Checked ${rows.length} students.`, "success");
+    };
+    reader.readAsText(file);
+  };
+
+  const handleExportBatchCsv = () => {
+    if (batchResults.length === 0) return;
+    const csvLines = [
+      "Name,State,Course,Matched Count,Top Matched Schemes",
+      ...batchResults.map(
+        (r) =>
+          `"${r.name.replace(/"/g, '""')}","${r.state}","${r.course}",${r.matchCount},"${r.topSchemes.replace(/"/g, '""')}"`
+      ),
+    ];
+    const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "formsaathi-batch-eligibility.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Header */}
@@ -104,7 +224,9 @@ export default function HelpdeskPage() {
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
             <Building2 className="w-3.5 h-3.5" />
-            Cyber Café &amp; College Helpdesk Mode
+            {isPro && deskBrand.trim()
+              ? deskBrand.trim()
+              : "Cyber Café & College Helpdesk Mode"}
           </div>
           <h1 className="text-2xl font-extrabold">
             20-Second Student Eligibility Desk
@@ -272,16 +394,134 @@ export default function HelpdeskPage() {
               ? "Loading official schemes..."
               : `Found ${results.length} matching official schemes for this student`}
           </p>
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-950 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={includeVerify}
-              onChange={(e) => setIncludeVerify(e.target.checked)}
-              className="rounded border-indigo-300 text-indigo-600"
-            />
-            Include &ldquo;Verify on Portal&rdquo; schemes
-          </label>
+          <div className="flex flex-wrap items-center gap-3">
+            {isPro && (
+              <button
+                type="button"
+                onClick={handleSaveToShift}
+                className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-800 cursor-pointer"
+              >
+                <History className="w-3.5 h-3.5" />
+                Save Student to Shift
+              </button>
+            )}
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-950 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeVerify}
+                onChange={(e) => setIncludeVerify(e.target.checked)}
+                className="rounded border-indigo-300 text-indigo-600"
+              />
+              Include &ldquo;Verify on Portal&rdquo; schemes
+            </label>
+          </div>
         </div>
+      </section>
+
+      {/* Helpdesk Pro Tools (Pro-Only) */}
+      <section className="rounded-3xl bg-gradient-to-r from-amber-50/70 to-indigo-50/60 border border-amber-200/80 p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Crown className="w-4 h-4 text-amber-600" />
+            <h2 className="text-sm font-extrabold text-indigo-950">
+              Helpdesk Pro: Café Branding, Shift History &amp; Batch CSV
+            </h2>
+          </div>
+          {!isPro && (
+            <Link
+              href="/pro"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white self-start"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              Unlock Helpdesk Pro
+            </Link>
+          )}
+        </div>
+
+        {isPro && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-indigo-950 mb-1">
+                  Cyber Café / College Name (Printed on Slips)
+                </label>
+                <input
+                  type="text"
+                  value={deskBrand}
+                  onChange={(e) => setDeskBrand(e.target.value)}
+                  placeholder="e.g., Vidyasagar College Scholarship Cell"
+                  className="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-indigo-950 mb-1">
+                  Batch CSV Check (Columns: name,state,course,year,income,category)
+                </label>
+                <label className="flex items-center justify-center gap-2 w-full rounded-xl border border-dashed border-indigo-300 bg-white hover:bg-indigo-50/40 px-3 py-2 text-xs font-bold text-indigo-800 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  Upload Student List (.csv)
+                  <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    onChange={handleBatchCsv}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
+            {shiftHistory.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-xs font-bold text-indigo-950">
+                  Shift History ({shiftHistory.length})
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {shiftHistory.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setDeskProfile(item.profile)}
+                      className="rounded-xl bg-white border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-900 hover:bg-indigo-50 cursor-pointer"
+                    >
+                      {item.label} • {item.count} matches
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {batchResults.length > 0 && (
+              <div className="rounded-2xl bg-white border border-indigo-100 p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-indigo-950">
+                    Batch Results ({batchResults.length} students)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleExportBatchCsv}
+                    className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Export Results CSV
+                  </button>
+                </div>
+                <div className="max-h-48 overflow-y-auto text-xs divide-y divide-slate-100">
+                  {batchResults.map((row, i) => (
+                    <div key={i} className="py-1.5 flex items-center justify-between gap-3">
+                      <span className="font-semibold text-slate-800">
+                        {row.name} ({row.course}, {row.state})
+                      </span>
+                      <span className="text-emerald-700 font-bold shrink-0">
+                        {row.matchCount} schemes
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Printable Results */}

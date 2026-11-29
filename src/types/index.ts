@@ -1,5 +1,7 @@
 export type Language = "en" | "hi" | "bn";
 
+export type SubscriptionPlan = "free" | "pro";
+
 export interface LocalizedText {
   en: string;
   hi: string;

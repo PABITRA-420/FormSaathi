@@ -9,6 +9,7 @@ import {
   LocalizedText,
   Scholarship,
   StudentProfile,
+  SubscriptionPlan,
   ToastItem,
   VoiceMessage,
 } from "@/types";
@@ -41,6 +42,9 @@ interface AuthUserSummary {
 interface AppState {
   lang: Language;
   setLang: (lang: Language) => void;
+  plan: SubscriptionPlan;
+  setPlan: (plan: SubscriptionPlan) => void;
+  isPro: boolean;
   profile: StudentProfile;
   updateProfile: (updates: Partial<StudentProfile>) => void;
   checkedDocs: Record<string, boolean>;
@@ -154,6 +158,7 @@ function formatNowTime(): string {
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>("en");
+  const [plan, setPlan] = useState<SubscriptionPlan>("free");
   const [profile, setProfile] = useState<StudentProfile>(DEFAULT_PROFILE);
   const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>({});
   const [savedScholarships, setSavedScholarships] = useState<string[]>(["demo-central-sector"]);
@@ -194,6 +199,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed.lang) setLangState(parsed.lang);
+        if (parsed.plan === "free" || parsed.plan === "pro") setPlan(parsed.plan);
         if (parsed.profile) setProfile({ ...DEFAULT_PROFILE, ...parsed.profile });
         if (parsed.checkedDocs) setCheckedDocs(parsed.checkedDocs);
         if (parsed.savedScholarships) setSavedScholarships(parsed.savedScholarships);
@@ -216,6 +222,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         STORAGE_KEY,
         JSON.stringify({
           lang,
+          plan,
           profile,
           checkedDocs,
           savedScholarships,
@@ -227,7 +234,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage quota errors
     }
-  }, [lang, profile, checkedDocs, savedScholarships, applicationTracking, autoSpeak, activities]);
+  }, [lang, plan, profile, checkedDocs, savedScholarships, applicationTracking, autoSpeak, activities]);
 
   // Sync with Supabase Auth & Database when configured
   useEffect(() => {
@@ -679,6 +686,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       value={{
         lang,
         setLang,
+        plan,
+        setPlan,
+        isPro: plan === "pro",
         profile,
         updateProfile,
         checkedDocs,

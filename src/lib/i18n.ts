@@ -54,6 +54,7 @@ export const UI_TEXT = {
     assistant: { en: "Application Assistant", hi: "आवेदन सहायक", bn: "আবেদন সহায়ক" },
     progress: { en: "My Progress", hi: "मेरी प्रगति", bn: "আমার অগ্রগতি" },
     helpdesk: { en: "Helpdesk Mode", hi: "हेल्पडेस्क मोड", bn: "হেল্পডেস্ক মোড" },
+    pro: { en: "FormSaathi Pro", hi: "FormSaathi प्रो", bn: "FormSaathi প্রো" },
     help: { en: "Help & Support", hi: "सहायता", bn: "সাহায্য ও সহায়তা" },
   },
   hero: {

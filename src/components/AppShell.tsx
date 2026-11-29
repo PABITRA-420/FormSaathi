@@ -26,6 +26,7 @@ import {
   CloudUpload,
   Sparkles,
   Building2,
+  Crown,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { LANGUAGE_META, t, UI_TEXT } from "@/lib/i18n";
@@ -147,6 +148,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/assistant", icon: Mic, label: t(UI_TEXT.nav.assistant, lang) },
     { href: "/progress", icon: BarChart3, label: t(UI_TEXT.nav.progress, lang) },
     { href: "/helpdesk", icon: Building2, label: t(UI_TEXT.nav.helpdesk, lang) },
+    { href: "/pro", icon: Crown, label: t(UI_TEXT.nav.pro, lang) },
     { href: "/help", icon: HelpCircle, label: t(UI_TEXT.nav.help, lang) },
   ];
 
