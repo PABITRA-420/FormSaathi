@@ -15,6 +15,7 @@ import {
   Landmark,
   GraduationCap,
   Building2,
+  CalendarPlus,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import {
@@ -34,6 +35,7 @@ import {
   getPlainLanguageSummary,
   PRE_APPLICATION_MISTAKES,
 } from "@/lib/scholarships/guidance";
+import { downloadIcsFile, isValidIsoDate } from "@/lib/calendar";
 import type { ScholarshipProviderStatus } from "@/lib/scholarships/providers/aggregator";
 import {
   ApplicationTrackingStatus,
@@ -643,6 +645,24 @@ export default function ScholarshipsPage() {
                     <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
                       Window: {sch.deadline ? `Deadline ${sch.deadline}` : sch.applicationStatus}
                     </span>
+                    {isValidIsoDate(sch.deadline) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadIcsFile({
+                            title: `Deadline: ${sch.title}`,
+                            dateIso: sch.deadline!,
+                            description: `${sch.provider} • ${sch.amountLabel}`,
+                            url: sch.applicationUrl || sch.officialSourceUrl,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 cursor-pointer transition"
+                        title="Download calendar reminder (.ics)"
+                      >
+                        <CalendarPlus className="w-3 h-3" />
+                        Remind Me
+                      </button>
+                    )}
                     {docReadiness.totalCount > 0 && (
                       <Link
                         href="/documents"

@@ -3,9 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Award, CheckCircle2, Clock, Bookmark, ArrowRight, CalendarClock, Trash2 } from "lucide-react";
+import { Award, CheckCircle2, Clock, Bookmark, ArrowRight, CalendarClock, CalendarPlus, ExternalLink, Trash2 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { SCHOLARSHIPS } from "@/lib/scholarships";
+import { buildGoogleCalendarUrl, downloadIcsFile, isValidIsoDate } from "@/lib/calendar";
 import { t, UI_TEXT } from "@/lib/i18n";
 
 function getRenewalDaysLeft(renewalDate?: string): number | null {
@@ -169,6 +170,41 @@ export default function ProgressPage() {
                         className="rounded-xl border border-indigo-200 bg-white px-2.5 py-1 text-xs font-medium text-indigo-950"
                       />
                     </label>
+                    {isValidIsoDate(item.renewalDate) && (
+                      <>
+                        <a
+                          href={
+                            buildGoogleCalendarUrl({
+                              title: `Scholarship Renewal: ${item.opportunityTitle}`,
+                              dateIso: item.renewalDate,
+                              description: item.notes || "Check renewal portal on FormSaathi",
+                            }) || "#"
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 text-xs font-semibold text-indigo-800"
+                          title="Add renewal reminder to Google Calendar"
+                        >
+                          GCal
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadIcsFile({
+                              title: `Scholarship Renewal: ${item.opportunityTitle}`,
+                              dateIso: item.renewalDate!,
+                              description: item.notes || "Check renewal portal on FormSaathi",
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 px-2.5 py-1 text-xs font-semibold text-violet-800 cursor-pointer"
+                          title="Download .ics calendar file"
+                        >
+                          <CalendarPlus className="w-3 h-3" />
+                          .ics
+                        </button>
+                      </>
+                    )}
                     <button
                       type="button"
                       onClick={() => removeOpportunityTracking(item.opportunityId)}
