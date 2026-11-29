@@ -52,6 +52,7 @@ function LoginFormContent() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(
     callbackError === "link_expired"
       ? "Your verification or reset link has expired or was already used. Please sign in or request a new link."
@@ -163,6 +164,42 @@ function LoginFormContent() {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+
+    if (!configured) {
+      setErrorMsg(
+        "Supabase credentials are not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local."
+      );
+      return;
+    }
+
+    const supabase = createClient();
+    if (!supabase) return;
+
+    setGoogleLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+        },
+      });
+      if (error) {
+        setErrorMsg(formatAuthError(error.message));
+        setGoogleLoading(false);
+      }
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? formatAuthError(err.message)
+          : "Unable to start Google Sign-In. Please try again."
+      );
+      setGoogleLoading(false);
+    }
+  };
+
   return (
     <div className="max-w-md mx-auto py-4 sm:py-8 space-y-5">
       <div className="rounded-3xl bg-white border border-indigo-100 shadow-xl shadow-indigo-950/5 p-6 sm:p-8 space-y-6">
@@ -245,6 +282,45 @@ function LoginFormContent() {
           </div>
         )}
 
+        {mode !== "reset" && (
+          <>
+            <button
+              type="button"
+              onClick={() => void handleGoogleSignIn()}
+              disabled={loading || googleLoading}
+              className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-sm shadow-xs disabled:opacity-50 inline-flex items-center justify-center gap-2.5 transition cursor-pointer"
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                />
+              </svg>
+              {googleLoading ? "Connecting to Google..." : "Continue with Google"}
+            </button>
+
+            <div className="relative flex items-center py-0.5">
+              <div className="flex-grow border-t border-slate-200" />
+              <span className="shrink-0 mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                or with email
+              </span>
+              <div className="flex-grow border-t border-slate-200" />
+            </div>
+          </>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "signup" && (
             <div>
@@ -324,7 +400,7 @@ function LoginFormContent() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || googleLoading}
             className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 text-white font-bold text-sm shadow-md shadow-indigo-500/20 inline-flex items-center justify-center gap-2 transition"
           >
             {loading
