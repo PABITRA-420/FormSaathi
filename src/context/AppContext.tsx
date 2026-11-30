@@ -561,7 +561,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       timestamp: formatNowTime(),
     };
 
-    const { reply, detectedUpdates } = generateAssistantReply(trimmed, profile, lang);
+    const { reply, detectedUpdates } = generateAssistantReply(
+      trimmed,
+      profile,
+      lang,
+      Boolean(user)
+    );
     const assistantId = nextUid("asst");
     const assistantMsg: VoiceMessage = {
       ...reply,

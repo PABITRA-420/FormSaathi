@@ -244,11 +244,51 @@ export default function ProfilePage() {
             <input
               id="student-branch"
               type="text"
+              list="engineering-branch-options"
               value={form.branch || ""}
               onChange={(e) => setForm({ ...form, branch: e.target.value })}
-              placeholder="e.g. Computer Science, Physics"
+              placeholder="e.g. Computer Science, Mechanical, Civil, ECE"
               className="w-full rounded-xl border border-indigo-200 px-3.5 py-2.5 text-sm text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
+            <datalist id="engineering-branch-options">
+              <option value="CSE" />
+              <option value="ECE" />
+              <option value="Mechanical" />
+              <option value="Civil" />
+              <option value="Electrical" />
+              <option value="IT" />
+              <option value="Chemical" />
+              <option value="Aerospace" />
+              <option value="Metallurgy" />
+              <option value="Biotechnology" />
+            </datalist>
+            <div className="flex flex-wrap gap-1.5 mt-1.5">
+              {[
+                "CSE",
+                "ECE",
+                "Mechanical",
+                "Civil",
+                "Electrical",
+                "Chemical",
+                "Aerospace",
+                "Metallurgy",
+                "Biotech",
+                "IT",
+              ].map((b) => (
+                <button
+                  key={b}
+                  type="button"
+                  onClick={() => setForm({ ...form, branch: b })}
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border cursor-pointer transition ${
+                    (form.branch || "").toLowerCase() === b.toLowerCase()
+                      ? "bg-indigo-600 text-white border-indigo-600"
+                      : "bg-indigo-50/60 text-indigo-800 border-indigo-100 hover:bg-indigo-100"
+                  }`}
+                >
+                  {b}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div>

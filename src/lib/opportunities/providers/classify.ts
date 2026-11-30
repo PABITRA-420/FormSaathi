@@ -57,15 +57,13 @@ const CSE_SOFTWARE_KEYWORDS = [
   "devops",
 ];
 
-const GENERAL_ENG_KEYWORDS = [
-  "mechanical",
-  "civil",
-  "electrical",
-  "chemical",
-  "aerospace",
-  "manufacturing",
-  "cad",
-];
+const MECHANICAL_KEYWORDS = ["mechanical", "mechatronics", "thermodynamics", "solidworks", "ansys", "catia", "automobile", "manufacturing", "production", "cad"];
+const CIVIL_KEYWORDS = ["civil", "structural", "construction", "geotechnical", "surveying", "staad", "revit", "highway"];
+const ELECTRICAL_KEYWORDS = ["electrical", "power systems", "plc", "scada", "substation", "high voltage"];
+const CHEMICAL_KEYWORDS = ["chemical", "process engineering", "petrochemical", "polymer"];
+const AEROSPACE_KEYWORDS = ["aerospace", "aeronautical", "avionics", "propulsion", "uav"];
+const METALLURGY_KEYWORDS = ["metallurgy", "metallurgical", "materials engineering", "steel"];
+const BIOTECH_KEYWORDS = ["biotech", "biotechnology", "biomedical", "bioinformatics"];
 
 export function classifyEngineeringDomain(
   text: string,
@@ -77,8 +75,12 @@ export function classifyEngineeringDomain(
     return "research";
   }
   if (CSE_SOFTWARE_KEYWORDS.some((k) => lower.includes(k))) return "cse_software";
-  if (GENERAL_ENG_KEYWORDS.some((k) => lower.includes(k))) {
-    return "general_engineering";
-  }
+  if (MECHANICAL_KEYWORDS.some((k) => lower.includes(k))) return "mechanical";
+  if (CIVIL_KEYWORDS.some((k) => lower.includes(k))) return "civil";
+  if (ELECTRICAL_KEYWORDS.some((k) => lower.includes(k))) return "electrical";
+  if (CHEMICAL_KEYWORDS.some((k) => lower.includes(k))) return "chemical";
+  if (AEROSPACE_KEYWORDS.some((k) => lower.includes(k))) return "aerospace";
+  if (METALLURGY_KEYWORDS.some((k) => lower.includes(k))) return "metallurgy";
+  if (BIOTECH_KEYWORDS.some((k) => lower.includes(k))) return "biotech";
   return "other";
 }
