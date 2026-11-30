@@ -185,6 +185,7 @@ function RecommendationsContent() {
   const initialSection = (searchParams.get("section") as SectionKey) || "all";
 
   const {
+    user,
     profile,
     profileCompleteness,
     savedScholarships,
@@ -266,8 +267,9 @@ function RecommendationsContent() {
 
   const rankedItems = useMemo(() => {
     if (!data?.items) return [];
-    return rankUnifiedOpportunities(data.items, profile, data.todayIso);
-  }, [data, profile]);
+    const scoped = data.items.filter((i) => (user ? !i.isDemo : i.isDemo));
+    return rankUnifiedOpportunities(scoped, profile, data.todayIso);
+  }, [data, user, profile]);
 
   const readinessTips = useMemo(
     () => getProfileReadinessTips(profile),
@@ -552,9 +554,23 @@ function RecommendationsContent() {
         <ShieldCheck className="w-4.5 h-4.5 text-indigo-600 shrink-0 mt-0.5" />
         <p className="text-xs text-indigo-950/85 leading-relaxed">
           <span className="font-semibold text-indigo-950">Preliminary Match Guidance:</span>{" "}
-          Match percentages and eligibility badges are indicative estimates based on your saved profile. Final eligibility, deadlines, stipends, and rules must always be verified on the official portal. Demo items are clearly marked <span className="font-semibold">DEMO</span>.
+          Match percentages and eligibility badges are indicative estimates based on your saved profile. Final eligibility, deadlines, stipends, and rules must always be verified on the official portal.
         </p>
       </div>
+
+      {!user && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950">
+          <p>
+            <strong>Guest Demo Mode:</strong> Showing demonstration opportunities only. Sign in to unlock all real &amp; live opportunities with zero demo items.
+          </p>
+          <Link
+            href="/login?next=/recommendations"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 text-xs font-bold text-white shrink-0 self-start sm:self-auto"
+          >
+            Sign In for Real Opportunities
+          </Link>
+        </div>
+      )}
 
       {/* Partial Provider Failure Notice */}
       {data?.partialFailures && data.partialFailures.length > 0 && (

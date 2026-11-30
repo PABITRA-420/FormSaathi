@@ -40,6 +40,7 @@ const CATEGORY_OPTIONS: Array<StudentProfile["category"]> = [
 export default function EligibilityPage() {
   const {
     lang,
+    user,
     profile,
     checkedDocs,
     updateProfile,
@@ -277,9 +278,11 @@ export default function EligibilityPage() {
           <div className="rounded-3xl bg-gradient-to-r from-emerald-50 to-indigo-50 border border-emerald-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-lg font-extrabold text-indigo-950">
-                {loadingLive
+                {!user
+                  ? `Demo Match: ${matchedDemoScholarships.length} Demonstration Scholarships`
+                  : loadingLive
                   ? "Checking official & live scholarships..."
-                  : `${evaluatedLive.length} Official Matches + ${matchedDemoScholarships.length} Demo Matches`}
+                  : `${evaluatedLive.length} Official & Verified Scholarships Matched`}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
                 {draft.course} • {draft.year} • {draft.institutionType} •{" "}
@@ -315,8 +318,22 @@ export default function EligibilityPage() {
             </div>
           </div>
 
-          {/* Official / Live Matched Scholarships */}
-          {evaluatedLive.length > 0 && (
+          {!user && (
+            <div className="rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-indigo-950">
+              <p>
+                <strong>Guest Demo Mode:</strong> Showing demonstration scholarships only. Sign in to check your eligibility against all real official &amp; CSR scholarships.
+              </p>
+              <Link
+                href="/login?next=/eligibility"
+                className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0 self-start sm:self-auto"
+              >
+                Sign In for Real Schemes
+              </Link>
+            </div>
+          )}
+
+          {/* Official / Live Matched Scholarships (Signed-in only) */}
+          {user && evaluatedLive.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Official &amp; Verified Scholarships
@@ -397,8 +414,8 @@ export default function EligibilityPage() {
             </div>
           )}
 
-          {/* Demo Matched Scholarships */}
-          {matchedDemoScholarships.length > 0 && (
+          {/* Demo Matched Scholarships (Guest only) */}
+          {!user && matchedDemoScholarships.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Practice / Demonstration Scholarships

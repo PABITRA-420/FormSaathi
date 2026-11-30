@@ -67,6 +67,7 @@ const TRACKING_OPTIONS: Array<{ value: ApplicationTrackingStatus; label: string 
 export default function ScholarshipsPage() {
   const {
     lang,
+    user,
     profile,
     profileCompleteness,
     checkedDocs,
@@ -128,6 +129,7 @@ export default function ScholarshipsPage() {
 
   const enriched = useMemo(() => {
     return items
+      .filter((sch) => (user ? !sch.isDemo : sch.isDemo))
       .map((sch) => ({
         sch,
         match: matchNormalizedScholarship(profile, sch, todayIso),
@@ -137,7 +139,7 @@ export default function ScholarshipsPage() {
         if (a.sch.isDemo !== b.sch.isDemo) return a.sch.isDemo ? 1 : -1;
         return b.match.percentage - a.match.percentage;
       });
-  }, [items, profile, todayIso]);
+  }, [items, user, profile, todayIso]);
 
   const sponsors = useMemo(
     () => Array.from(new Set(items.map((s) => s.provider))).sort(),
@@ -311,6 +313,20 @@ export default function ScholarshipsPage() {
           dates and apply on the official portal.
         </p>
       </div>
+
+      {!user && (
+        <div className="rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-indigo-950">
+          <p>
+            <strong>Guest Demo Mode:</strong> You are viewing demonstration scholarships only. Sign in to unlock all official &amp; live scholarships (NSP, SVMCM, AICTE, Corporate CSR) with zero demo items.
+          </p>
+          <Link
+            href="/login?next=/scholarships"
+            className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0 self-start sm:self-auto"
+          >
+            Sign In for Real Schemes
+          </Link>
+        </div>
+      )}
 
       {/* Tabs + Search + Filters */}
       <div className="rounded-3xl bg-white border border-indigo-100 p-4 sm:p-5 shadow-xs space-y-4">
