@@ -16,7 +16,6 @@ import {
   ChevronRight,
   ChevronDown,
   ChevronUp,
-  ShieldAlert,
   Radio,
   Bookmark,
 } from "lucide-react";
@@ -353,20 +352,6 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      {/* Demo & Privacy Notice */}
-      <div className="rounded-2xl bg-indigo-950 text-indigo-100 px-4 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
-        <div className="flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0" />
-          <span>{t(UI_TEXT.demoBanner, lang)}</span>
-        </div>
-        <Link
-          href="/help"
-          className="text-amber-300 font-semibold hover:underline shrink-0"
-        >
-          Learn more →
-        </Link>
-      </div>
-
       {/* Main Dashboard Grid: Left 2/3 Content + Right 1/3 Assistant */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 space-y-6">
