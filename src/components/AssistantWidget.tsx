@@ -123,8 +123,14 @@ export function AssistantWidget({ fullHeight = false }: AssistantWidgetProps) {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
-                            DEMO
+                          <span
+                            className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                              !item.badge || item.badge === "DEMO"
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-emerald-100 text-emerald-800"
+                            }`}
+                          >
+                            {item.badge || "DEMO"}
                           </span>
                           <p className="text-xs font-bold text-indigo-950 mt-0.5">
                             {item.name}
@@ -133,15 +139,27 @@ export function AssistantWidget({ fullHeight = false }: AssistantWidgetProps) {
                             {item.amount}
                           </p>
                         </div>
-                        {fullSch && (
-                          <button
-                            type="button"
-                            onClick={() => setSelectedScholarship(fullSch)}
+                        {item.url ? (
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shrink-0"
                           >
-                            View
+                            Open
                             <ArrowUpRight className="w-3 h-3" />
-                          </button>
+                          </a>
+                        ) : (
+                          fullSch && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedScholarship(fullSch)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shrink-0"
+                            >
+                              View
+                              <ArrowUpRight className="w-3 h-3" />
+                            </button>
+                          )
                         )}
                       </div>
                       {item.reasons.length > 0 && (

@@ -78,6 +78,8 @@ export interface VoiceMessage {
     name: string;
     amount: string;
     reasons: string[];
+    badge?: string;
+    url?: string | null;
   }>;
 }
 

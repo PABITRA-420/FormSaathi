@@ -1,6 +1,7 @@
 import { Language, StudentProfile, VoiceMessage } from "@/types";
 import { COURSE_OPTIONS, INCOME_OPTIONS, STATE_OPTIONS, YEAR_OPTIONS, SCHOLARSHIPS, evaluateEligibility } from "./scholarships";
 import { DEMO_OPPORTUNITIES } from "./opportunities/sources";
+import { OFFICIAL_INDIAN_INTERNSHIP_SOURCES } from "./opportunities/providers/indianOfficialSources";
 import { OFFICIAL_INDIAN_JOB_SOURCES } from "./opportunities/providers/indianOfficialJobs";
 import { OFFICIAL_COMPETITION_DIRECTORIES } from "./opportunities/competitions/providers/officialDirectories";
 import { matchCompetition } from "./opportunities/competitions/matcher";
@@ -426,7 +427,8 @@ export function getNextMissingQuestion(profile: StudentProfile, lang: Language):
 export function generateAssistantReply(
   input: string,
   profile: StudentProfile,
-  lang: Language
+  lang: Language,
+  isSignedIn = false
 ): {
   reply: Omit<VoiceMessage, "id" | "timestamp">;
   detectedUpdates: Partial<StudentProfile>;
@@ -576,6 +578,35 @@ export function generateAssistantReply(
     lower.includes("বৃত্তি");
 
   if (wantsScholarship && !course && !year && !inst && !income && !state) {
+    if (!isSignedIn) {
+      const demoHits = buildMatchedScholarshipsList(profile, lang);
+      return {
+        detectedUpdates: {},
+        reply: {
+          role: "assistant",
+          lang,
+          text:
+            lang === "hi"
+              ? `यहाँ आपकी प्रोफ़ाइल से मेल खाने वाली ${demoHits.length} डेमो छात्रवृत्तियाँ हैं (वास्तविक सरकारी योजनाओं के लिए साइन इन करें):`
+              : lang === "bn"
+              ? `আপনার প্রোফাইলের সাথে মিলে যাওয়া ${demoHits.length}টি ডেমো বৃত্তি এখানে রয়েছে (আসল সরকারি বৃত্তির জন্য সাইন ইন করুন):`
+              : `Here are ${demoHits.length} demonstration scholarships matched to your profile (Sign in to unlock official & live scholarships):`,
+          matchedScholarships: demoHits.map((d) => ({ ...d, badge: "DEMO" })),
+          actions: [
+            {
+              label:
+                lang === "hi"
+                  ? "सभी छात्रवृत्तियाँ देखें"
+                  : lang === "bn"
+                  ? "সব বৃত্তি দেখুন"
+                  : "Open Find Scholarships",
+              href: "/scholarships",
+            },
+          ],
+        },
+      };
+    }
+
     const wantsGov =
       lower.includes("government") ||
       lower.includes("govt") ||
@@ -593,6 +624,9 @@ export function generateAssistantReply(
       lower.includes("engineering") ||
       lower.includes("b.tech") ||
       lower.includes("stem") ||
+      lower.includes("mechanical") ||
+      lower.includes("civil") ||
+      lower.includes("electrical") ||
       lower.includes("इंजीनियरिंग") ||
       lower.includes("ইঞ্জিনিয়ারিং");
     const wantsClosingSoon =
@@ -634,10 +668,10 @@ export function generateAssistantReply(
         ? "অফিসিয়াল পোর্টালের শেষ তারিখ পরিবর্তিত হয়, তাই সরাসরি পোর্টালে যাচাই করুন।"
         : "Official portal deadlines vary by academic cycle; please verify current dates directly on each official portal."
       : lang === "hi"
-      ? `यहाँ ${ranked.length} प्रासंगिक आधिकारिक छात्रवृत्ति स्रोत हैं:`
+      ? `यहाँ आपकी प्रोफ़ाइल से मेल खाती ${ranked.length} आधिकारिक छात्रवृत्तियाँ हैं:`
       : lang === "bn"
-      ? `এখানে ${ranked.length}টি প্রাসঙ্গিক অফিসিয়াল বৃত্তি উৎস রয়েছে:`
-      : `Here are ${ranked.length} relevant official scholarship sources for you:`;
+      ? `আপনার প্রোফাইলের সাথে মিলে যাওয়া ${ranked.length}টি অফিসিয়াল বৃত্তি এখানে রয়েছে:`
+      : `Here are ${ranked.length} official scholarships matched to your profile:`;
 
     return {
       detectedUpdates: {},
@@ -648,7 +682,9 @@ export function generateAssistantReply(
         matchedScholarships: ranked.map(({ sch, match }) => ({
           id: sch.id,
           name: sch.title,
-          amount: `${sch.dataSourceType} • ${match.percentage}%`,
+          amount: `${sch.amountLabel} • ${match.percentage}% Match`,
+          badge: sch.dataSourceType,
+          url: sch.applicationUrl || sch.officialSourceUrl,
           reasons:
             match.satisfied.length > 0
               ? match.satisfied
@@ -669,12 +705,18 @@ export function generateAssistantReply(
     };
   }
 
-  // Opportunity discovery intents (internships, jobs, remote, ECE/CSE, scholarships)
+  // Opportunity discovery intents (internships, research, jobs, engineering branches)
   const wantsInternship =
     lower.includes("internship") ||
     lower.includes("intern") ||
     lower.includes("इंटर्नशिप") ||
     lower.includes("ইন্টার্নশিপ");
+  const wantsResearch =
+    lower.includes("research") ||
+    lower.includes("fellowship") ||
+    lower.includes("srfp") ||
+    lower.includes("रिसर्च") ||
+    lower.includes("গবেষণা");
   const wantsJob =
     lower.includes("job") ||
     lower.includes("jobs") ||
@@ -683,6 +725,10 @@ export function generateAssistantReply(
   const wantsRemote =
     lower.includes("remote") || lower.includes("रिमोट") || lower.includes("রিমোট");
   const mentionsEce = lower.includes("ece") || lower.includes("electronics");
+  const mentionsMech = lower.includes("mechanical") || lower.includes("mech");
+  const mentionsCivil = lower.includes("civil") || lower.includes("structural");
+  const mentionsElectrical = lower.includes("electrical") || lower.includes("eee");
+  const mentionsChem = lower.includes("chemical");
 
   const wantsFresher =
     lower.includes("fresher") ||
@@ -694,54 +740,81 @@ export function generateAssistantReply(
   const wantsSoftware =
     lower.includes("software") || lower.includes("developer") || lower.includes("সফটওয়্যার");
 
-  if (wantsInternship || wantsJob) {
-    const targetCategory = wantsInternship ? "internship" : "job";
+  if (wantsInternship || wantsJob || wantsResearch) {
+    const targetCategory = wantsJob
+      ? "job"
+      : wantsResearch
+      ? "research"
+      : "internship";
     const tempProfile: StudentProfile = {
       ...profile,
       ...((mentionsEce || wantsVlsi) && !profile.branch ? { branch: "ECE" } : {}),
+      ...(mentionsMech && !profile.branch ? { branch: "Mechanical" } : {}),
+      ...(mentionsCivil && !profile.branch ? { branch: "Civil" } : {}),
+      ...(mentionsElectrical && !profile.branch ? { branch: "Electrical" } : {}),
+      ...(mentionsChem && !profile.branch ? { branch: "Chemical" } : {}),
       ...(wantsSoftware && !profile.branch ? { branch: "CSE" } : {}),
       ...(wantsRemote && !profile.preferredWorkMode ? { preferredWorkMode: "Remote" } : {}),
     };
 
-    const pool = wantsJob
-      ? [
-          ...OFFICIAL_INDIAN_JOB_SOURCES,
-          ...DEMO_OPPORTUNITIES.filter((o) => o.category === "job"),
-        ]
-      : DEMO_OPPORTUNITIES.filter((o) => o.category === "internship");
+    const pool = !isSignedIn
+      ? DEMO_OPPORTUNITIES
+      : wantsJob
+      ? OFFICIAL_INDIAN_JOB_SOURCES
+      : OFFICIAL_INDIAN_INTERNSHIP_SOURCES;
 
     const hits = pool
       .filter((opp) => {
-        if (opp.category !== targetCategory) return false;
         if (opp.status === "expired") return false;
+        if (wantsJob && opp.category !== "job") return false;
+        if (wantsResearch) {
+          if (opp.category !== "research" && opp.engineeringDomain !== "research") {
+            return false;
+          }
+        } else if (wantsInternship && opp.category !== "internship") {
+          return false;
+        }
         if (wantsRemote && opp.workMode !== "Remote") return false;
         if (wantsFresher && opp.experienceClassification === "experience_required") {
           return false;
         }
-        if (mentionsEce || wantsVlsi) {
-          const hay = `${opp.title} ${opp.description} ${opp.requiredBranches.join(" ")}`.toLowerCase();
-          if (!hay.includes("ece") && !hay.includes("vlsi") && !hay.includes("embedded") && !hay.includes("semiconductor")) {
-            return false;
-          }
+        const hay = `${opp.title} ${opp.description} ${opp.requiredBranches.join(" ")}`.toLowerCase();
+        if ((mentionsEce || wantsVlsi) && !hay.includes("ece") && !hay.includes("vlsi") && !hay.includes("embedded") && !hay.includes("semiconductor")) {
+          return false;
         }
+        if (mentionsMech && !hay.includes("mechanical")) return false;
+        if (mentionsCivil && !hay.includes("civil") && !hay.includes("structural")) return false;
+        if (mentionsElectrical && !hay.includes("electrical")) return false;
+        if (mentionsChem && !hay.includes("chemical")) return false;
         return true;
       })
       .map((opp) => ({ opp, match: matchOpportunity(tempProfile, opp) }))
       .sort((a, b) => b.match.percentage - a.match.percentage)
       .slice(0, 3);
 
+    const categoryLabel =
+      targetCategory === "research"
+        ? "research & fellowship"
+        : targetCategory;
+
     const text =
       hits.length > 0
-        ? lang === "hi"
-          ? `यहाँ आपके अनुरोध से मेल खाने वाले ${hits.length} डेमो ${wantsInternship ? "इंटर्नशिप" : "नौकरी"} अवसर हैं:`
+        ? !isSignedIn
+          ? lang === "hi"
+            ? `यहाँ आपकी प्रोफ़ाइल से मेल खाने वाले ${hits.length} डेमो ${categoryLabel} अवसर हैं (वास्तविक अवसरों के लिए साइन इन करें):`
+            : lang === "bn"
+            ? `আপনার প্রোফাইলের সাথে মিলে যাওয়া ${hits.length}টি ডেমো ${categoryLabel} সুযোগ এখানে রয়েছে (আসল সুযোগের জন্য সাইন ইন করুন):`
+            : `Here are ${hits.length} demonstration ${categoryLabel} opportunities matched to your profile (Sign in for real & live listings):`
+          : lang === "hi"
+          ? `यहाँ आपकी प्रोफ़ाइल से मेल खाने वाले ${hits.length} आधिकारिक ${categoryLabel} अवसर हैं:`
           : lang === "bn"
-          ? `আপনার অনুরোধের সাথে মিলে যাওয়া ${hits.length}টি ডেমো ${wantsInternship ? "ইন্টার্নশিপ" : "চাকরি"} সুযোগ এখানে রয়েছে:`
-          : `Here are ${hits.length} demonstration ${targetCategory}s matching your request:`
+          ? `আপনার প্রোফাইলের সাথে মিলে যাওয়া ${hits.length}টি অফিসিয়াল ${categoryLabel} সুযোগ এখানে রয়েছে:`
+          : `Here are ${hits.length} official ${categoryLabel} opportunities matched to your profile:`
         : lang === "hi"
-        ? "अभी सटीक मिलान नहीं मिला। कृपया 'Opportunities For You' पेज पर सभी फ़िल्टर आज़माएं या अपनी प्रोफ़ाइल अपडेट करें।"
+        ? "अभी सटीक मिलान नहीं मिला। कृपया संबंधित पेज पर सभी फ़िल्टर आज़माएं या अपनी प्रोफ़ाइल अपडेट करें।"
         : lang === "bn"
-        ? "এই মুহূর্তে সঠিক মিল পাওয়া যায়নি। অনুগ্রহ করে 'Opportunities For You' পেজে ফিল্টার দেখুন বা প্রোফাইল আপডেট করুন।"
-        : "I couldn't find an exact match for that filter right now. Open Opportunities For You to browse all listings or update your skills in My Profile.";
+        ? "এই মুহূর্তে সঠিক মিল পাওয়া যায়নি। অনুগ্রহ করে সংশ্লিষ্ট পেজে ফিল্টার দেখুন বা প্রোফাইল আপডেট করুন।"
+        : "I couldn't find an exact match for that filter right now. Open the opportunities directory or update your branch & skills in My Profile.";
 
     return {
       detectedUpdates: {},
@@ -753,6 +826,8 @@ export function generateAssistantReply(
           id: opp.id,
           name: opp.title,
           amount: `${opp.stipendOrSalary} • ${match.percentage}% Match`,
+          badge: !isSignedIn ? "DEMO" : opp.sourceBadge || "OFFICIAL SOURCE",
+          url: isSignedIn ? opp.applicationUrl : null,
           reasons:
             match.reasons.length > 0
               ? match.reasons
@@ -761,12 +836,12 @@ export function generateAssistantReply(
         actions: [
           {
             label:
-              lang === "hi"
-                ? "सभी अवसर देखें"
-                : lang === "bn"
-                ? "সব সুযোগ দেখুন"
-                : "Open Opportunities For You",
-            href: "/opportunities",
+              targetCategory === "research"
+                ? "Open Research & Fellowships"
+                : targetCategory === "job"
+                ? "Open Find Jobs"
+                : "Open Find Internships",
+            href: `/opportunities?category=${targetCategory}`,
           },
         ],
       },
