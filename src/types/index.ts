@@ -130,6 +130,13 @@ export type IndiaEligibilityType =
 export type EngineeringDomainType =
   | "ece_vlsi"
   | "cse_software"
+  | "mechanical"
+  | "civil"
+  | "electrical"
+  | "chemical"
+  | "aerospace"
+  | "metallurgy"
+  | "biotech"
   | "research"
   | "general_engineering"
   | "other";

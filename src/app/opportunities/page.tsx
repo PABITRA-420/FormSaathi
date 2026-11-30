@@ -79,6 +79,60 @@ function isResearchOpportunity(opp: Opportunity): boolean {
   );
 }
 
+function matchesDomainFilter(opp: Opportunity, domain: DomainFilterType): boolean {
+  if (domain === "all") return true;
+  if (domain === "indian_official") {
+    return opp.indiaEligibility === "india_based" || opp.sourceBadge === "OFFICIAL SOURCE";
+  }
+  if (opp.engineeringDomain === domain) return true;
+
+  const branches = opp.requiredBranches.map((b) => b.toLowerCase());
+  const hay = `${opp.title} ${opp.description}`.toLowerCase();
+
+  switch (domain) {
+    case "mechanical":
+      return branches.some((b) => b.includes("mech")) || hay.includes("mechanical");
+    case "civil":
+      return (
+        branches.some((b) => b.includes("civil") || b.includes("struct")) ||
+        hay.includes("civil") ||
+        hay.includes("structural")
+      );
+    case "electrical":
+      return (
+        branches.some((b) => b.includes("electr") || b === "eee") ||
+        hay.includes("electrical")
+      );
+    case "chemical":
+      return branches.some((b) => b.includes("chem")) || hay.includes("chemical");
+    case "aerospace":
+      return (
+        branches.some((b) => b.includes("aero")) ||
+        hay.includes("aerospace") ||
+        hay.includes("aeronautical")
+      );
+    case "metallurgy":
+      return (
+        branches.some((b) => b.includes("metal")) ||
+        hay.includes("metallurg")
+      );
+    case "biotech":
+      return (
+        branches.some((b) => b.includes("bio")) ||
+        hay.includes("biotech") ||
+        hay.includes("biomedical")
+      );
+    case "ece_vlsi":
+      return branches.some((b) => ["ece", "eee", "vlsi", "electronics"].includes(b));
+    case "cse_software":
+      return branches.some((b) => ["cse", "it", "cs", "ai"].includes(b));
+    case "research":
+      return isResearchOpportunity(opp);
+    default:
+      return false;
+  }
+}
+
 const STATUS_OPTIONS: Array<{ value: ApplicationTrackingStatus; label: string }> = [
   { value: "interested", label: "Interested" },
   { value: "applied", label: "Applied" },
@@ -396,11 +450,7 @@ function OpportunitiesContent() {
         return false;
       }
 
-      if (domainFilter === "indian_official") {
-        if (opp.indiaEligibility !== "india_based" && opp.sourceBadge !== "OFFICIAL SOURCE") {
-          return false;
-        }
-      } else if (domainFilter !== "all" && opp.engineeringDomain !== domainFilter) {
+      if (!matchesDomainFilter(opp, domainFilter)) {
         return false;
       }
 
@@ -650,30 +700,41 @@ function OpportunitiesContent() {
         </div>
 
         {/* Indian / Engineering / Research Track Pills */}
-        <div className="flex flex-wrap gap-1.5">
-          {(
-            [
-              { id: "all", label: "All Tracks" },
-              { id: "indian_official", label: "Indian Official Portals" },
-              { id: "ece_vlsi", label: "ECE / VLSI / Embedded" },
-              { id: "research", label: "Research Internships" },
-              { id: "cse_software", label: "CSE / Software / AI" },
-              { id: "general_engineering", label: "General Engineering" },
-            ] as Array<{ id: DomainFilterType; label: string }>
-          ).map((d) => (
-            <button
-              key={d.id}
-              type="button"
-              onClick={() => setDomainFilter(d.id)}
-              className={`px-3 py-1 rounded-xl text-[11px] font-bold border transition ${
-                domainFilter === d.id
-                  ? "bg-indigo-950 text-white border-indigo-950"
-                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50"
-              }`}
-            >
-              {d.label}
-            </button>
-          ))}
+        <div className="space-y-2 pt-1 border-t border-slate-100">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Track &amp; Engineering Streams
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: "all", label: "All Tracks" },
+                { id: "indian_official", label: "Indian Official Portals" },
+                { id: "research", label: "Research Internships" },
+                { id: "cse_software", label: "CSE / Software / AI" },
+                { id: "ece_vlsi", label: "ECE / VLSI / Embedded" },
+                { id: "mechanical", label: "Mechanical" },
+                { id: "civil", label: "Civil" },
+                { id: "electrical", label: "Electrical" },
+                { id: "chemical", label: "Chemical" },
+                { id: "aerospace", label: "Aerospace" },
+                { id: "metallurgy", label: "Metallurgy" },
+                { id: "biotech", label: "Biotech" },
+              ] as Array<{ id: DomainFilterType; label: string }>
+            ).map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => setDomainFilter(d.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                  domainFilter === d.id
+                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-transparent shadow-xs"
+                    : "bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-200 hover:bg-indigo-50/50"
+                }`}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <form

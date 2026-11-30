@@ -263,7 +263,18 @@ export default function ProfilePage() {
               <option value="Biotechnology" />
             </datalist>
             <div className="flex flex-wrap gap-1.5 mt-1.5">
-              {["CSE", "ECE", "Mechanical", "Civil", "Electrical", "Chemical", "IT"].map((b) => (
+              {[
+                "CSE",
+                "ECE",
+                "Mechanical",
+                "Civil",
+                "Electrical",
+                "Chemical",
+                "Aerospace",
+                "Metallurgy",
+                "Biotech",
+                "IT",
+              ].map((b) => (
                 <button
                   key={b}
                   type="button"
