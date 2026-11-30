@@ -11,9 +11,9 @@ export const LANGUAGE_META: Record<
 
 export const UI_TEXT = {
   brandTagline: {
-    en: "Your Scholarship Guide",
-    hi: "आपका छात्रवृत्ति मार्गदर्शक",
-    bn: "আপনার বৃত্তি সহায়ক",
+    en: "Saathi to Your Future",
+    hi: "आपके भविष्य का साथी",
+    bn: "আপনার ভবিষ্যতের সাথী",
   },
   nav: {
     home: { en: "Home", hi: "होम", bn: "হোম" },
