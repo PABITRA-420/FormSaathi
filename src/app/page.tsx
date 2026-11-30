@@ -46,6 +46,7 @@ import { AssistantWidget } from "@/components/AssistantWidget";
 export default function HomePage() {
   const {
     lang,
+    user,
     profile,
     overallProgress,
     profileCompleteness,
@@ -86,8 +87,9 @@ export default function HomePage() {
           });
           return;
         }
+        const scoped = payload.items.filter((i) => (user ? !i.isDemo : i.isDemo));
         const ranked = rankUnifiedOpportunities(
-          payload.items,
+          scoped,
           profile,
           payload.todayIso
         );
@@ -108,7 +110,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [profile]);
+  }, [profile, user]);
   const [liveInternship, setLiveInternship] = useState<{
     opp: Opportunity | null;
     isLive: boolean;

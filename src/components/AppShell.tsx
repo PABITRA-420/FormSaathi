@@ -7,7 +7,6 @@ import {
   Home,
   User,
   GraduationCap,
-  Award,
   Briefcase,
   BriefcaseBusiness,
   FlaskConical,
@@ -117,12 +116,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navItems: NavItemConfig[] = [
     { href: "/", icon: Home, label: t(UI_TEXT.nav.home, lang) },
     { href: "/recommendations", icon: Sparkles, label: t(UI_TEXT.nav.recommendations, lang) },
-    {
-      href: "/opportunities?category=scholarship",
-      icon: Award,
-      label: t(UI_TEXT.nav.findScholarships, lang),
-      matchCategory: "scholarship",
-    },
     {
       href: "/opportunities?category=internship",
       icon: BriefcaseBusiness,

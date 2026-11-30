@@ -115,6 +115,7 @@ function OpportunitiesContent() {
   );
 
   const {
+    user,
     profile,
     profileCompleteness,
     savedScholarships,
@@ -125,7 +126,7 @@ function OpportunitiesContent() {
     showToast,
   } = useApp();
 
-  const [internshipSourceMode, setInternshipSourceMode] = useState<"live" | "demo">("live");
+  const [internshipSourceMode] = useState<"live" | "demo">("live");
   const [liveState, setLiveState] = useState<LiveInternshipsState>({
     items: [],
     providers: [],
@@ -306,7 +307,7 @@ function OpportunitiesContent() {
   );
 
   useEffect(() => {
-    if (internshipSourceMode === "live") {
+    if (user && internshipSourceMode === "live") {
       const timer = setTimeout(() => {
         void fetchLiveInternships({ page: 1, country: countryScope });
         void fetchLiveJobs({ page: 1, country: countryScope });
@@ -314,24 +315,18 @@ function OpportunitiesContent() {
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [internshipSourceMode, countryScope, fetchLiveInternships, fetchLiveJobs, fetchLiveCompetitions]);
+  }, [user, internshipSourceMode, countryScope, fetchLiveInternships, fetchLiveJobs, fetchLiveCompetitions]);
 
   const combinedOpportunities = useMemo(() => {
-    const demoScholarships = DEMO_OPPORTUNITIES.filter((o) => o.category === "scholarship");
-    const internships =
-      internshipSourceMode === "live"
-        ? liveState.items
-        : DEMO_OPPORTUNITIES.filter((o) => o.category === "internship");
-    const jobs =
-      internshipSourceMode === "live"
-        ? liveJobsState.items
-        : DEMO_OPPORTUNITIES.filter((o) => o.category === "job");
-    const comps =
-      internshipSourceMode === "live"
-        ? liveCompState.items
-        : liveCompState.items.filter((o) => o.isDemo);
-    return [...internships, ...jobs, ...comps, ...demoScholarships];
-  }, [internshipSourceMode, liveState.items, liveJobsState.items, liveCompState.items]);
+    if (!user) {
+      return DEMO_OPPORTUNITIES;
+    }
+    return [
+      ...liveState.items,
+      ...liveJobsState.items,
+      ...liveCompState.items,
+    ].filter((o) => !o.isDemo);
+  }, [user, liveState.items, liveJobsState.items, liveCompState.items]);
 
   const enriched = useMemo(() => {
     return combinedOpportunities
@@ -546,32 +541,19 @@ function OpportunitiesContent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl bg-indigo-50 p-1 text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => setInternshipSourceMode("live")}
-              className={`px-3 py-1 rounded-lg transition ${
-                internshipSourceMode === "live"
-                  ? "bg-white text-indigo-950 shadow-xs"
-                  : "text-indigo-700"
-              }`}
-            >
-              Live + Official
-            </button>
-            <button
-              type="button"
-              onClick={() => setInternshipSourceMode("demo")}
-              className={`px-3 py-1 rounded-lg transition ${
-                internshipSourceMode === "demo"
-                  ? "bg-white text-indigo-950 shadow-xs"
-                  : "text-indigo-700"
-              }`}
-            >
-              Demo Only
-            </button>
-          </div>
-
-          {internshipSourceMode === "live" && (
+          {!user ? (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">
+                Guest Demo Mode (Sign in to unlock live &amp; official opportunities)
+              </span>
+              <Link
+                href="/login?next=/opportunities"
+                className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
+              >
+                Sign In for Real Data
+              </Link>
+            </div>
+          ) : (
             <button
               type="button"
               disabled={liveState.loading || liveJobsState.loading || liveCompState.loading}
