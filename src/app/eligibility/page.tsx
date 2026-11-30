@@ -10,16 +10,16 @@ import {
   ExternalLink,
   Clock,
   ShieldCheck,
+  Lock,
+  LogIn,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import {
   COURSE_OPTIONS,
   INCOME_OPTIONS,
   INSTITUTION_OPTIONS,
-  SCHOLARSHIPS,
   STATE_OPTIONS,
   YEAR_OPTIONS,
-  evaluateEligibility,
 } from "@/lib/scholarships";
 import { matchNormalizedScholarship } from "@/lib/scholarships/matcher";
 import {
@@ -44,7 +44,6 @@ export default function EligibilityPage() {
     profile,
     checkedDocs,
     updateProfile,
-    setSelectedScholarship,
     showToast,
     logActivity,
   } = useApp();
@@ -160,10 +159,6 @@ export default function EligibilityPage() {
     showToast("Eligibility Checked", "Showing your matched scholarships.", "success");
   };
 
-  const matchedDemoScholarships = SCHOLARSHIPS.filter(
-    (s) => evaluateEligibility(draft, s, lang).status === "eligible"
-  );
-
   const evaluatedLive = liveScholarships
     .filter((s) => !s.isDemo)
     .map((sch) => ({
@@ -178,6 +173,41 @@ export default function EligibilityPage() {
           match.status === "NEEDS_INFORMATION"
     )
     .sort((a, b) => b.match.percentage - a.match.percentage);
+
+  if (!user) {
+    return (
+      <div className="max-w-xl mx-auto py-8">
+        <div className="rounded-3xl bg-white border border-indigo-100 shadow-sm p-8 text-center space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto border border-indigo-100">
+            <Lock className="w-7 h-7" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-2xl font-extrabold text-indigo-950">
+              Sign In Required for Eligibility Check
+            </h1>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              The 60-second Eligibility Check evaluates your profile against real official &amp; CSR scholarships and saves your results. Guests can explore demonstration scholarships without signing in.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <Link
+              href="/login?next=/eligibility"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 px-6 py-3 text-sm font-bold text-white shadow-md"
+            >
+              <LogIn className="w-4 h-4" />
+              Sign In / Create Account
+            </Link>
+            <Link
+              href="/scholarships"
+              className="w-full sm:w-auto inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-700"
+            >
+              Browse Demo Scholarships
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -278,9 +308,7 @@ export default function EligibilityPage() {
           <div className="rounded-3xl bg-gradient-to-r from-emerald-50 to-indigo-50 border border-emerald-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-lg font-extrabold text-indigo-950">
-                {!user
-                  ? `Demo Match: ${matchedDemoScholarships.length} Demonstration Scholarships`
-                  : loadingLive
+                {loadingLive
                   ? "Checking official & live scholarships..."
                   : `${evaluatedLive.length} Official & Verified Scholarships Matched`}
               </h2>
@@ -318,22 +346,8 @@ export default function EligibilityPage() {
             </div>
           </div>
 
-          {!user && (
-            <div className="rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-indigo-950">
-              <p>
-                <strong>Guest Demo Mode:</strong> Showing demonstration scholarships only. Sign in to check your eligibility against all real official &amp; CSR scholarships.
-              </p>
-              <Link
-                href="/login?next=/eligibility"
-                className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0 self-start sm:self-auto"
-              >
-                Sign In for Real Schemes
-              </Link>
-            </div>
-          )}
-
           {/* Official / Live Matched Scholarships (Signed-in only) */}
-          {user && evaluatedLive.length > 0 && (
+          {evaluatedLive.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Official &amp; Verified Scholarships
@@ -414,41 +428,6 @@ export default function EligibilityPage() {
             </div>
           )}
 
-          {/* Demo Matched Scholarships (Guest only) */}
-          {!user && matchedDemoScholarships.length > 0 && (
-            <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Practice / Demonstration Scholarships
-              </h3>
-              <div className="grid grid-cols-1 gap-3">
-                {matchedDemoScholarships.map((s) => (
-                  <div
-                    key={s.id}
-                    className="rounded-2xl bg-white border border-indigo-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
-                  >
-                    <div>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                        DEMO
-                      </span>
-                      <h4 className="font-bold text-sm text-indigo-950 mt-1">
-                        {t(s.name, lang)}
-                      </h4>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        {t(s.amountLabel, lang)}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedScholarship(s)}
-                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 cursor-pointer"
-                    >
-                      {t(UI_TEXT.common.viewDetails, lang)}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </section>
       )}
     </div>
