@@ -25,6 +25,8 @@ import {
   LogOut,
   CloudUpload,
   Sparkles,
+  Building2,
+  Crown,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { LANGUAGE_META, t, UI_TEXT } from "@/lib/i18n";
@@ -86,6 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     profile,
     overallProgress,
     activities,
+    applicationTracking,
     user,
     pendingLocalMigration,
     migrateLocalToSupabase,
@@ -94,6 +97,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   } = useApp();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+
+  const urgentRenewals = Object.values(applicationTracking)
+    .map((item) => {
+      if (!item.renewalDate) return null;
+      const target = new Date(`${item.renewalDate}T00:00:00`);
+      if (Number.isNaN(target.getTime())) return null;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const daysLeft = Math.ceil(
+        (target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+      );
+      if (daysLeft > 30) return null;
+      return { ...item, daysLeft };
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null)
+    .sort((a, b) => a.daysLeft - b.daysLeft);
 
   const navItems: NavItemConfig[] = [
     { href: "/", icon: Home, label: t(UI_TEXT.nav.home, lang) },
@@ -128,6 +147,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/documents", icon: FileText, label: t(UI_TEXT.nav.documents, lang) },
     { href: "/assistant", icon: Mic, label: t(UI_TEXT.nav.assistant, lang) },
     { href: "/progress", icon: BarChart3, label: t(UI_TEXT.nav.progress, lang) },
+    { href: "/helpdesk", icon: Building2, label: t(UI_TEXT.nav.helpdesk, lang) },
+    { href: "/pro", icon: Crown, label: t(UI_TEXT.nav.pro, lang) },
     { href: "/help", icon: HelpCircle, label: t(UI_TEXT.nav.help, lang) },
   ];
 
@@ -254,38 +275,85 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setNotifOpen(!notifOpen)}
                 aria-label="Recent activity notifications"
-                className="relative p-2 rounded-full bg-white border border-indigo-100 text-indigo-800 hover:bg-indigo-50 shadow-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="relative p-2 rounded-full bg-white border border-indigo-100 text-indigo-800 hover:bg-indigo-50 shadow-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
               >
                 <Bell className="w-4 h-4" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-violet-600" />
+                {urgentRenewals.length > 0 ? (
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">
+                    {urgentRenewals.length}
+                  </span>
+                ) : (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-violet-600" />
+                )}
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white border border-indigo-100 shadow-xl p-3 z-40">
-                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                    <span className="text-xs font-bold text-indigo-950">Recent Activity</span>
-                    <button
-                      type="button"
-                      onClick={() => setNotifOpen(false)}
-                      className="text-xs text-indigo-600 hover:underline"
-                    >
-                      Close
-                    </button>
-                  </div>
-                  <ul className="space-y-2 max-h-60 overflow-y-auto">
-                    {activities.slice(0, 5).map((act) => (
-                      <li key={act.id} className="text-xs">
+                <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-indigo-100 shadow-xl p-3 z-40 space-y-3">
+                  {urgentRenewals.length > 0 && (
+                    <div>
+                      <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-amber-100">
+                        <span className="text-xs font-bold text-amber-800">
+                          Renewal Reminders ({urgentRenewals.length})
+                        </span>
                         <Link
-                          href={act.href}
+                          href="/progress"
                           onClick={() => setNotifOpen(false)}
-                          className="block p-2 rounded-xl hover:bg-indigo-50 text-slate-700"
+                          className="text-[11px] font-semibold text-indigo-600 hover:underline"
                         >
-                          <p className="font-medium text-indigo-950">{t(act.label, lang)}</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">{act.timestamp}</p>
+                          Manage
                         </Link>
-                      </li>
-                    ))}
-                  </ul>
+                      </div>
+                      <ul className="space-y-1.5 max-h-36 overflow-y-auto">
+                        {urgentRenewals.map((r) => (
+                          <li key={r.opportunityId} className="text-xs">
+                            <Link
+                              href="/progress"
+                              onClick={() => setNotifOpen(false)}
+                              className="block p-2 rounded-xl bg-amber-50/70 hover:bg-amber-100/70 border border-amber-100"
+                            >
+                              <p className="font-semibold text-amber-950 truncate">
+                                {r.opportunityTitle}
+                              </p>
+                              <p className="text-[10px] font-bold text-amber-700 mt-0.5">
+                                {r.daysLeft < 0
+                                  ? `Overdue by ${Math.abs(r.daysLeft)}d (${r.renewalDate})`
+                                  : r.daysLeft === 0
+                                  ? `Due today (${r.renewalDate})`
+                                  : `Due in ${r.daysLeft}d (${r.renewalDate})`}
+                              </p>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div>
+                    <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                      <span className="text-xs font-bold text-indigo-950">Recent Activity</span>
+                      <button
+                        type="button"
+                        onClick={() => setNotifOpen(false)}
+                        className="text-xs text-indigo-600 hover:underline cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <ul className="space-y-2 max-h-52 overflow-y-auto">
+                      {activities.slice(0, 5).map((act) => (
+                        <li key={act.id} className="text-xs">
+                          <Link
+                            href={act.href}
+                            onClick={() => setNotifOpen(false)}
+                            className="block p-2 rounded-xl hover:bg-indigo-50 text-slate-700"
+                          >
+                            <p className="font-medium text-indigo-950">{t(act.label, lang)}</p>
+                            <p className="text-[10px] text-slate-400 mt-0.5">{act.timestamp}</p>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               )}
             </div>

@@ -1,7 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
-import { CheckCircle2, ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  CheckCircle2,
+  ArrowLeft,
+  ArrowRight,
+  Sparkles,
+  ExternalLink,
+  Clock,
+  ShieldCheck,
+} from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import {
   COURSE_OPTIONS,
@@ -12,13 +21,27 @@ import {
   YEAR_OPTIONS,
   evaluateEligibility,
 } from "@/lib/scholarships";
-import { StudentProfile } from "@/types";
+import { matchNormalizedScholarship } from "@/lib/scholarships/matcher";
+import {
+  evaluateDocumentReadiness,
+  getPlainLanguageSummary,
+} from "@/lib/scholarships/guidance";
+import { NormalizedScholarship, StudentProfile } from "@/types";
 import { t, UI_TEXT } from "@/lib/i18n";
+
+const CATEGORY_OPTIONS: Array<StudentProfile["category"]> = [
+  "General",
+  "OBC",
+  "SC",
+  "ST",
+  "EWS",
+];
 
 export default function EligibilityPage() {
   const {
     lang,
     profile,
+    checkedDocs,
     updateProfile,
     setSelectedScholarship,
     showToast,
@@ -28,6 +51,29 @@ export default function EligibilityPage() {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<StudentProfile>(profile);
   const [completed, setCompleted] = useState(false);
+  const [exactMatchOnly, setExactMatchOnly] = useState(true);
+  const [liveScholarships, setLiveScholarships] = useState<NormalizedScholarship[]>([]);
+  const [loadingLive, setLoadingLive] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/scholarships")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        if (Array.isArray(data?.scholarships)) {
+          setLiveScholarships(data.scholarships);
+        }
+        setLoadingLive(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoadingLive(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const steps = [
     {
@@ -80,6 +126,16 @@ export default function EligibilityPage() {
           : "5. Which state do you live in?",
       options: STATE_OPTIONS,
     },
+    {
+      key: "category" as const,
+      question:
+        lang === "hi"
+          ? "6. आपकी श्रेणी (कैटेगरी) क्या है?"
+          : lang === "bn"
+          ? "৬. আপনার ক্যাটাগরি কী?"
+          : "6. What is your social category?",
+      options: CATEGORY_OPTIONS as string[],
+    },
   ];
 
   const currentStep = steps[step];
@@ -94,28 +150,49 @@ export default function EligibilityPage() {
     setCompleted(true);
     logActivity(
       {
-        en: "Completed 5-step Eligibility Check",
-        hi: "5-चरणीय पात्रता जांच पूरी की",
-        bn: "৫-ধাপের যোগ্যতা যাচাই সম্পন্ন করেছেন",
+        en: "Completed 60-second Eligibility Quiz",
+        hi: "60-सेकंड पात्रता क्विज़ पूरा किया",
+        bn: "৬০-সেকেন্ডের যোগ্যতা যাচাই কুইজ সম্পন্ন করেছেন",
       },
       "/eligibility"
     );
-    showToast("Eligibility Checked", "Showing your matched demonstration scholarships.", "success");
+    showToast("Eligibility Checked", "Showing your matched scholarships.", "success");
   };
 
-  const matchedScholarships = SCHOLARSHIPS.filter(
+  const matchedDemoScholarships = SCHOLARSHIPS.filter(
     (s) => evaluateEligibility(draft, s, lang).status === "eligible"
   );
 
+  const evaluatedLive = liveScholarships
+    .filter((s) => !s.isDemo)
+    .map((sch) => ({
+      sch,
+      match: matchNormalizedScholarship(draft, sch),
+    }))
+    .filter(({ match }) =>
+      exactMatchOnly
+        ? match.status === "INDICATIVE_MATCH"
+        : match.status === "INDICATIVE_MATCH" ||
+          match.status === "NEEDS_VERIFICATION" ||
+          match.status === "NEEDS_INFORMATION"
+    )
+    .sort((a, b) => b.match.percentage - a.match.percentage);
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-indigo-950">
-          {t(UI_TEXT.nav.eligibility, lang)}
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Answer one simple question at a time to see which demo scholarships match you.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700 mb-1.5">
+            <Clock className="w-3.5 h-3.5" />
+            60-Second Eligibility Quiz
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-indigo-950">
+            {t(UI_TEXT.nav.eligibility, lang)}
+          </h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Answer 6 quick questions to see scholarships matching your profile — no 5-page PDFs required.
+          </p>
+        </div>
       </div>
 
       {/* Progress Bar */}
@@ -148,7 +225,7 @@ export default function EligibilityPage() {
                   key={opt}
                   type="button"
                   onClick={() => handleSelectOption(opt)}
-                  className={`p-3.5 rounded-2xl border text-left text-sm font-semibold transition flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                  className={`p-3.5 rounded-2xl border text-left text-sm font-semibold transition flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-indigo-400 cursor-pointer ${
                     selected
                       ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-transparent shadow-md"
                       : "bg-indigo-50/50 hover:bg-indigo-100/70 text-indigo-950 border-indigo-100"
@@ -166,7 +243,7 @@ export default function EligibilityPage() {
               type="button"
               disabled={step === 0}
               onClick={() => setStep((s) => Math.max(0, s - 1))}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               Back
@@ -177,7 +254,7 @@ export default function EligibilityPage() {
                 type="button"
                 disabled={!draft[currentStep.key]}
                 onClick={() => setStep((s) => s + 1)}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold shadow-sm"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold shadow-sm cursor-pointer"
               >
                 Next
                 <ArrowRight className="w-4 h-4" />
@@ -187,7 +264,7 @@ export default function EligibilityPage() {
                 type="button"
                 disabled={!draft[currentStep.key]}
                 onClick={handleFinish}
-                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-40 text-white text-sm font-bold shadow-sm"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-40 text-white text-sm font-bold shadow-sm cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
                 See Matched Scholarships
@@ -196,60 +273,165 @@ export default function EligibilityPage() {
           </div>
         </section>
       ) : (
-        <section className="space-y-4">
+        <section className="space-y-5">
           <div className="rounded-3xl bg-gradient-to-r from-emerald-50 to-indigo-50 border border-emerald-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-lg font-extrabold text-indigo-950">
-                Indicative Match: {matchedScholarships.length} Demonstration Scholarships
+                {loadingLive
+                  ? "Checking official & live scholarships..."
+                  : `${evaluatedLive.length} Official Matches + ${matchedDemoScholarships.length} Demo Matches`}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Profile: {draft.course} • {draft.year} • {draft.institutionType} •{" "}
-                {draft.annualIncome} • {draft.state}
+                {draft.course} • {draft.year} • {draft.institutionType} •{" "}
+                {draft.annualIncome} • {draft.state} • {draft.category}
               </p>
-              <p className="text-[11px] text-slate-500 mt-1">
-                Results are indicative only based on demo criteria. Always verify official
-                eligibility on government portals.
+              <p className="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                Indicative results saved to your profile. Always verify final rules on official portals.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setCompleted(false);
-                setStep(0);
-              }}
-              className="px-4 py-2 rounded-xl bg-white border border-indigo-200 text-xs font-bold text-indigo-800 hover:bg-indigo-50 shrink-0"
-            >
-              Re-check Answers
-            </button>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setExactMatchOnly((v) => !v)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  exactMatchOnly
+                    ? "bg-emerald-600 text-white border-emerald-600"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                {exactMatchOnly ? "100% Match Mode: ON" : "Showing All Possible"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCompleted(false);
+                  setStep(0);
+                }}
+                className="px-4 py-2 rounded-xl bg-white border border-indigo-200 text-xs font-bold text-indigo-800 hover:bg-indigo-50 cursor-pointer"
+              >
+                Re-check
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            {matchedScholarships.map((s) => (
-              <div
-                key={s.id}
-                className="rounded-2xl bg-white border border-indigo-100 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
-              >
-                <div>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                    DEMO
-                  </span>
-                  <h3 className="font-bold text-base text-indigo-950 mt-1">
-                    {t(s.name, lang)}
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    {t(s.amountLabel, lang)}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedScholarship(s)}
-                  className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0"
-                >
-                  {t(UI_TEXT.common.viewDetails, lang)}
-                </button>
+          {/* Official / Live Matched Scholarships */}
+          {evaluatedLive.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Official &amp; Verified Scholarships
+              </h3>
+              <div className="grid grid-cols-1 gap-4">
+                {evaluatedLive.map(({ sch, match }) => {
+                  const summary3 = getPlainLanguageSummary(sch, lang);
+                  const docReadiness = evaluateDocumentReadiness(
+                    summary3.exactDocs,
+                    checkedDocs
+                  );
+                  return (
+                    <div
+                      key={sch.id}
+                      className="rounded-2xl bg-white border border-indigo-100 p-5 space-y-3 shadow-xs"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                              {sch.dataSourceType}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                              {match.percentage}% Match
+                            </span>
+                            {docReadiness.totalCount > 0 && (
+                              <Link
+                                href="/documents"
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  docReadiness.isReady
+                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                    : "bg-amber-50 text-amber-800 border border-amber-200"
+                                }`}
+                              >
+                                {docReadiness.isReady
+                                  ? `Ready (${docReadiness.readyCount}/${docReadiness.totalCount} docs)`
+                                  : `Docs: ${docReadiness.readyCount}/${docReadiness.totalCount}`}
+                              </Link>
+                            )}
+                          </div>
+                          <h4 className="font-bold text-base text-indigo-950">
+                            {sch.title}
+                          </h4>
+                          <p className="text-xs text-slate-500">{sch.provider}</p>
+                        </div>
+
+                        {sch.applicationUrl && (
+                          <a
+                            href={sch.applicationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold shrink-0 self-start"
+                          >
+                            Official Portal
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                      </div>
+
+                      <ul className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1 text-xs text-slate-700">
+                        <li>
+                          <strong className="text-indigo-950">How much you get:</strong>{" "}
+                          {summary3.howMuch}
+                        </li>
+                        <li>
+                          <strong className="text-indigo-950">Who qualifies:</strong>{" "}
+                          {summary3.whoQualifies}
+                        </li>
+                        <li>
+                          <strong className="text-indigo-950">Exact documents needed:</strong>{" "}
+                          {summary3.exactDocs.join(", ")}
+                        </li>
+                      </ul>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
+            </div>
+          )}
+
+          {/* Demo Matched Scholarships */}
+          {matchedDemoScholarships.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Practice / Demonstration Scholarships
+              </h3>
+              <div className="grid grid-cols-1 gap-3">
+                {matchedDemoScholarships.map((s) => (
+                  <div
+                    key={s.id}
+                    className="rounded-2xl bg-white border border-indigo-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
+                  >
+                    <div>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                        DEMO
+                      </span>
+                      <h4 className="font-bold text-sm text-indigo-950 mt-1">
+                        {t(s.name, lang)}
+                      </h4>
+                      <p className="text-xs text-slate-600 mt-0.5">
+                        {t(s.amountLabel, lang)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedScholarship(s)}
+                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 cursor-pointer"
+                    >
+                      {t(UI_TEXT.common.viewDetails, lang)}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
     </div>

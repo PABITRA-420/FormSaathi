@@ -5,6 +5,7 @@ import Image from "next/image";
 import { CheckCircle2, Circle, FileText, ShieldCheck, RotateCcw } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { SCHOLARSHIPS } from "@/lib/scholarships";
+import { ProDocOptimizer } from "@/components/ProDocOptimizer";
 import { t, UI_TEXT } from "@/lib/i18n";
 
 export default function DocumentsPage() {
@@ -177,6 +178,9 @@ export default function DocumentsPage() {
           );
         })}
       </div>
+
+      {/* Pro-Only Document Size & Photo Optimizer */}
+      <ProDocOptimizer />
     </div>
   );
 }

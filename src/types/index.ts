@@ -1,5 +1,7 @@
 export type Language = "en" | "hi" | "bn";
 
+export type SubscriptionPlan = "free" | "pro";
+
 export interface LocalizedText {
   en: string;
   hi: string;
@@ -214,6 +216,7 @@ export interface ApplicationTrackingItem {
   status: ApplicationTrackingStatus;
   notes: string;
   updatedAt: string;
+  renewalDate?: string; // YYYY-MM-DD for multi-year scholarship renewal reminders
 }
 
 export type DataSourceType =

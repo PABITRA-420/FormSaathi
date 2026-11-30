@@ -15,6 +15,7 @@ import {
   Landmark,
   GraduationCap,
   Building2,
+  CalendarPlus,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import {
@@ -29,6 +30,12 @@ import {
   isScholarshipClosed,
   matchNormalizedScholarship,
 } from "@/lib/scholarships/matcher";
+import {
+  evaluateDocumentReadiness,
+  getPlainLanguageSummary,
+  PRE_APPLICATION_MISTAKES,
+} from "@/lib/scholarships/guidance";
+import { downloadIcsFile, isValidIsoDate } from "@/lib/calendar";
 import type { ScholarshipProviderStatus } from "@/lib/scholarships/providers/aggregator";
 import {
   ApplicationTrackingStatus,
@@ -62,6 +69,7 @@ export default function ScholarshipsPage() {
     lang,
     profile,
     profileCompleteness,
+    checkedDocs,
     savedScholarships,
     toggleSaveScholarship,
     applicationTracking,
@@ -517,7 +525,28 @@ export default function ScholarshipsPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="space-y-4">
+          <details className="rounded-2xl bg-rose-50/70 border border-rose-200 px-4 py-3 text-xs text-rose-950">
+            <summary className="font-bold cursor-pointer flex items-center gap-2 list-none">
+              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>
+                Before You Apply: Top 4 Reasons Scholarship Applications Get Rejected (Click to expand)
+              </span>
+            </summary>
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {PRE_APPLICATION_MISTAKES.map((m) => (
+                <div
+                  key={m.id}
+                  className="rounded-xl bg-white/80 border border-rose-100 p-2.5"
+                >
+                  <p className="font-bold text-rose-900">{m.title[lang]}</p>
+                  <p className="text-rose-800/90 mt-0.5">{m.detail[lang]}</p>
+                </div>
+              ))}
+            </div>
+          </details>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {filtered.map(({ sch, match }) => {
             const isSaved = savedScholarships.includes(sch.id);
             const tracking = applicationTracking[sch.id];
@@ -525,6 +554,11 @@ export default function ScholarshipsPage() {
             const legacyDemo = sch.isDemo
               ? SCHOLARSHIPS.find((d) => d.id === sch.id)
               : undefined;
+            const summary3 = getPlainLanguageSummary(sch, lang);
+            const docReadiness = evaluateDocumentReadiness(
+              summary3.exactDocs,
+              checkedDocs
+            );
 
             return (
               <article
@@ -611,7 +645,61 @@ export default function ScholarshipsPage() {
                     <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
                       Window: {sch.deadline ? `Deadline ${sch.deadline}` : sch.applicationStatus}
                     </span>
+                    {isValidIsoDate(sch.deadline) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadIcsFile({
+                            title: `Deadline: ${sch.title}`,
+                            dateIso: sch.deadline!,
+                            description: `${sch.provider} • ${sch.amountLabel}`,
+                            url: sch.applicationUrl || sch.officialSourceUrl,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 cursor-pointer transition"
+                        title="Download calendar reminder (.ics)"
+                      >
+                        <CalendarPlus className="w-3 h-3" />
+                        Remind Me
+                      </button>
+                    )}
+                    {docReadiness.totalCount > 0 && (
+                      <Link
+                        href="/documents"
+                        className={`px-2.5 py-1 rounded-lg transition ${
+                          docReadiness.isReady
+                            ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                            : "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+                        }`}
+                      >
+                        {docReadiness.isReady
+                          ? `Ready to Apply (${docReadiness.readyCount}/${docReadiness.totalCount} docs)`
+                          : `Docs: ${docReadiness.readyCount}/${docReadiness.totalCount} ready`}
+                      </Link>
+                    )}
                   </div>
+
+                  {/* 3-Bullet Plain-Language Rule Summary */}
+                  <ul className="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-1 text-xs text-slate-700">
+                    <li>
+                      <strong className="text-indigo-950">How much you get:</strong>{" "}
+                      {summary3.howMuch}
+                    </li>
+                    <li>
+                      <strong className="text-indigo-950">Who qualifies:</strong>{" "}
+                      {summary3.whoQualifies}
+                    </li>
+                    <li>
+                      <strong className="text-indigo-950">Exact documents needed:</strong>{" "}
+                      {summary3.exactDocs.join(", ")}
+                      {docReadiness.missingLabels.length > 0 && (
+                        <span className="text-amber-700 font-medium">
+                          {" "}
+                          (Missing: {docReadiness.missingLabels.slice(0, 2).join(", ")})
+                        </span>
+                      )}
+                    </li>
+                  </ul>
 
                   {/* Match Explanation */}
                   <div className="rounded-2xl bg-indigo-50/40 border border-indigo-100 p-3 space-y-1 text-xs">
@@ -760,6 +848,7 @@ export default function ScholarshipsPage() {
               </article>
             );
           })}
+          </div>
         </div>
       )}
     </div>

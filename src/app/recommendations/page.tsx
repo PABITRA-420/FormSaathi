@@ -10,6 +10,7 @@ import {
   BookmarkCheck,
   Briefcase,
   CalendarClock,
+  CalendarPlus,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -33,6 +34,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { downloadIcsFile, isValidIsoDate } from "@/lib/calendar";
 import {
   getProfileReadinessTips,
   rankUnifiedOpportunities,
@@ -883,6 +885,24 @@ function RecommendationsContent() {
                                 <strong className="text-slate-700">Deadline:</strong>{" "}
                                 {item.deadline}
                               </span>
+                              {isValidIsoDate(item.deadline) && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    downloadIcsFile({
+                                      title: `Deadline: ${item.title}`,
+                                      dateIso: item.deadline!,
+                                      description: `${item.organisation} • ${item.stipendOrReward}`,
+                                      url: item.applicationUrl || item.officialSourceUrl,
+                                    })
+                                  }
+                                  className="ml-1 inline-flex items-center gap-1 rounded-md bg-violet-50 hover:bg-violet-100 px-1.5 py-0.5 text-[11px] font-semibold text-violet-700 border border-violet-200 cursor-pointer"
+                                  title="Download calendar reminder (.ics)"
+                                >
+                                  <CalendarPlus className="w-3 h-3" />
+                                  Remind
+                                </button>
+                              )}
                             </span>
                           )}
                         </div>

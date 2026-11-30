@@ -13,6 +13,11 @@ import {
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { evaluateEligibility } from "@/lib/scholarships";
+import {
+  evaluateDemoDocumentReadiness,
+  getDemoPlainLanguageSummary,
+  PRE_APPLICATION_MISTAKES,
+} from "@/lib/scholarships/guidance";
 import { t, UI_TEXT } from "@/lib/i18n";
 
 export function ScholarshipModal() {
@@ -21,6 +26,7 @@ export function ScholarshipModal() {
     setSelectedScholarship,
     lang,
     profile,
+    checkedDocs,
     savedScholarships,
     toggleSaveScholarship,
   } = useApp();
@@ -40,6 +46,14 @@ export function ScholarshipModal() {
 
   const eligibility = evaluateEligibility(profile, selectedScholarship, lang);
   const isSaved = savedScholarships.includes(selectedScholarship.id);
+  const summary3 = getDemoPlainLanguageSummary(selectedScholarship, lang);
+  const docReadiness = evaluateDemoDocumentReadiness(
+    selectedScholarship.requiredDocuments.map((d) => ({
+      id: d.id,
+      label: t(d.label, lang),
+    })),
+    checkedDocs
+  );
 
   return (
     <div
@@ -118,6 +132,40 @@ export function ScholarshipModal() {
           {t(selectedScholarship.summary, lang)}
         </p>
 
+        {/* 3-Bullet Plain-Language Summary */}
+        <div className="mt-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 p-4 space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-bold text-indigo-950 uppercase tracking-wide text-[11px]">
+              Plain-Language Summary
+            </h3>
+            {docReadiness.totalCount > 0 && (
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  docReadiness.isReady
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                {docReadiness.isReady
+                  ? `Ready to Apply (${docReadiness.readyCount}/${docReadiness.totalCount} docs)`
+                  : `${docReadiness.readyCount}/${docReadiness.totalCount} Docs Ready`}
+              </span>
+            )}
+          </div>
+          <ul className="space-y-1 text-slate-700">
+            <li>
+              <strong className="text-indigo-950">How much you get:</strong> {summary3.howMuch}
+            </li>
+            <li>
+              <strong className="text-indigo-950">Who qualifies:</strong> {summary3.whoQualifies}
+            </li>
+            <li>
+              <strong className="text-indigo-950">Exact documents needed:</strong>{" "}
+              {summary3.exactDocs.join(", ")}
+            </li>
+          </ul>
+        </div>
+
         {eligibility.reasons.length > 0 && (
           <div className="mt-5">
             <h3 className="text-sm font-bold text-indigo-950 mb-2">
@@ -166,6 +214,21 @@ export function ScholarshipModal() {
               </li>
             ))}
           </ol>
+        </div>
+
+        {/* Pre-Application Rejection Shield */}
+        <div className="mt-5 rounded-2xl bg-rose-50/70 border border-rose-200 p-4 space-y-2">
+          <h3 className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+            <ShieldAlert className="w-4 h-4 text-rose-600" />
+            Before You Apply: Common Rejection Mistakes
+          </h3>
+          <ul className="space-y-1.5 text-xs text-rose-900/90">
+            {PRE_APPLICATION_MISTAKES.slice(0, 3).map((m) => (
+              <li key={m.id}>
+                <strong>{m.title[lang]}:</strong> {m.detail[lang]}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
