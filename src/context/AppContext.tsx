@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityItem,
   ApplicationTrackingItem,
@@ -23,6 +23,7 @@ import {
   speakText,
   stopSpeaking,
 } from "@/lib/voiceEngine";
+import { runRagQuery } from "@/lib/rag";
 import { t, UI_TEXT } from "@/lib/i18n";
 import { SCHOLARSHIPS } from "@/lib/scholarships";
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
@@ -66,6 +67,7 @@ interface AppState {
   sendMessage: (text: string) => void;
   confirmPendingDetails: (messageId: string, accept: boolean) => void;
   clearMessages: () => void;
+  isAssistantTyping: boolean;
   autoSpeak: boolean;
   setAutoSpeak: (val: boolean) => void;
   speechRate: 0.85 | 1 | 1.15;
@@ -182,6 +184,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [speechEndTick, setSpeechEndTick] = useState<number>(0);
+  const [isAssistantTyping, setIsAssistantTyping] = useState<boolean>(false);
+  const chatRequestIdRef = useRef<number>(0);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [selectedScholarship, setSelectedScholarship] = useState<Scholarship | null>(null);
   const [user, setUser] = useState<AuthUserSummary | null>(null);
@@ -591,7 +595,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const trimmed = text.trim();
     if (!trimmed) return;
 
-    // Check if there is an unconfirmed confirmation message waiting for yes/no
+    // 1. Pending confirmation card yes/no reply
     const lastPending = [...messages]
       .reverse()
       .find((m) => m.role === "assistant" && m.confirmation && !m.confirmation.confirmed);
@@ -638,22 +642,106 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       timestamp: formatNowTime(),
     };
 
-    const assistantId = nextUid("asst");
-    const assistantMsg: VoiceMessage = {
-      ...reply,
-      id: assistantId,
-      timestamp: formatNowTime(),
-    };
+    const isGreetingOnly =
+      /^(hi|hello|hey|namaste|nomoshkar|help|start|नमस्ते|নমস্কার)$/i.test(trimmed);
 
-    if (Object.keys(detectedUpdates).length > 0) {
-      setPendingUpdatesMap((prev) => ({ ...prev, [assistantId]: detectedUpdates }));
+    // 2. Keep instant handling for commands, profile confirmation cards, or pure greeting onboarding
+    if (command || Object.keys(detectedUpdates).length > 0 || (reply.expectedField && isGreetingOnly)) {
+      const assistantId = nextUid("asst");
+      const assistantMsg: VoiceMessage = {
+        ...reply,
+        id: assistantId,
+        timestamp: formatNowTime(),
+      };
+
+      if (Object.keys(detectedUpdates).length > 0) {
+        setPendingUpdatesMap((prev) => ({ ...prev, [assistantId]: detectedUpdates }));
+      }
+
+      setMessages((prev) => [...prev, userMsg, assistantMsg]);
+
+      if (autoSpeak) {
+        speakMessage(assistantMsg.text, activeReplyLang, assistantId);
+      }
+      return;
     }
 
-    setMessages((prev) => [...prev, userMsg, assistantMsg]);
+    // 3. Knowledge / Q&A / Comparison / Discovery -> Server RAG Pipeline with offline local RAG fallback
+    const reqId = chatRequestIdRef.current + 1;
+    chatRequestIdRef.current = reqId;
+    const historySnapshot = messages
+      .slice(-6)
+      .map((m) => ({ role: m.role, text: m.text }));
 
-    if (autoSpeak) {
-      speakMessage(assistantMsg.text, activeReplyLang, assistantId);
-    }
+    setMessages((prev) => [...prev, userMsg]);
+    setIsAssistantTyping(true);
+
+    void (async () => {
+      let answerText = "";
+      let citations = undefined;
+      let matchedScholarships = undefined;
+      let actions = undefined;
+      let retrievalMode: "rag-local" | "rag-llm" = "rag-local";
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: trimmed,
+            lang: activeReplyLang,
+            profile,
+            history: historySnapshot,
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data?.ok || typeof data.answerText !== "string") {
+          throw new Error("Invalid RAG response");
+        }
+        answerText = data.answerText;
+        citations = Array.isArray(data.citations) ? data.citations : undefined;
+        matchedScholarships = Array.isArray(data.matchedScholarships)
+          ? data.matchedScholarships
+          : undefined;
+        actions = Array.isArray(data.actions) ? data.actions : undefined;
+        retrievalMode = data.retrievalMode === "rag-llm" ? "rag-llm" : "rag-local";
+      } catch {
+        const localRag = runRagQuery({
+          query: trimmed,
+          profile,
+          lang: activeReplyLang,
+          isSignedIn: Boolean(user),
+        });
+        answerText = localRag.answerText;
+        citations = localRag.citations;
+        matchedScholarships = localRag.matchedScholarships;
+        actions = localRag.actions;
+        retrievalMode = localRag.retrievalMode;
+      }
+
+      if (chatRequestIdRef.current !== reqId) return;
+
+      const assistantId = nextUid("asst");
+      const ragMsg: VoiceMessage = {
+        id: assistantId,
+        role: "assistant",
+        lang: activeReplyLang,
+        text: answerText,
+        timestamp: formatNowTime(),
+        citations,
+        matchedScholarships,
+        actions,
+        retrievalMode,
+      };
+
+      setIsAssistantTyping(false);
+      setMessages((prev) => [...prev, ragMsg]);
+
+      if (autoSpeak) {
+        speakMessage(ragMsg.text, activeReplyLang, assistantId);
+      }
+    })();
   };
 
   const confirmPendingDetails = (messageId: string, accept: boolean) => {
@@ -739,6 +827,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const clearMessages = () => {
+    chatRequestIdRef.current += 1;
+    setIsAssistantTyping(false);
     stopVoice();
     const initial = [getInitialGreeting(lang)];
     setMessages(initial);
@@ -799,6 +889,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         sendMessage,
         confirmPendingDetails,
         clearMessages,
+        isAssistantTyping,
         autoSpeak,
         setAutoSpeak,
         speechRate,

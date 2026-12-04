@@ -56,6 +56,16 @@ export interface Scholarship {
   applicationSteps: LocalizedText[];
 }
 
+export interface RagCitation {
+  id: string;
+  title: string;
+  sourceName: string;
+  sourceBadge?: string;
+  category: string;
+  url?: string | null;
+  snippet: string;
+}
+
 export interface VoiceMessage {
   id: string;
   role: "user" | "assistant";
@@ -63,6 +73,8 @@ export interface VoiceMessage {
   timestamp: string;
   lang: Language;
   expectedField?: keyof StudentProfile;
+  retrievalMode?: "rag-local" | "rag-llm";
+  citations?: RagCitation[];
   confirmation?: {
     field: keyof StudentProfile;
     value: string;
