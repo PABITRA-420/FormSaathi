@@ -22,7 +22,7 @@ export async function createClient() {
           );
         } catch {
           // Called from a Server Component where setting cookies is a no-op;
-          // middleware handles session refresh.
+          // proxy handles session refresh.
         }
       },
     },
