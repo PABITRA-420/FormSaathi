@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -27,11 +27,16 @@ import {
   Compass,
   Building2,
   Crown,
+  Monitor,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { useTheme, ThemePreference } from "@/components/ThemeProvider";
 import { LANGUAGE_META, t, tf, UI_TEXT } from "@/lib/i18n";
 import { Language } from "@/types";
-import { SPRING_SNAPPY } from "./ui/Primitives";
+import { SelectMenu, SPRING_SNAPPY } from "./ui/Primitives";
+import { FloatingAssistant } from "./FloatingAssistant";
 
 interface NavItemConfig {
   href: string;
@@ -118,6 +123,7 @@ function SidebarNavLinks({
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { theme, setTheme } = useTheme();
   const {
     lang,
     setLang,
@@ -185,6 +191,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/help", icon: HelpCircle, label: t(UI_TEXT.nav.help, lang), group: "workspace" },
   ];
 
+  const langOptions = useMemo(
+    () =>
+      (Object.keys(LANGUAGE_META) as Language[]).map((code) => ({
+        value: code,
+        label: LANGUAGE_META[code].nativeName,
+      })),
+    []
+  );
+
+  const themeOptions = useMemo(
+    () => [
+      {
+        value: "system" as ThemePreference,
+        label: t(UI_TEXT.shell.themeSystem, lang),
+        icon: <Monitor className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />,
+      },
+      {
+        value: "light" as ThemePreference,
+        label: t(UI_TEXT.shell.themeLight, lang),
+        icon: <Sun className="w-3.5 h-3.5 text-amber-600" />,
+      },
+      {
+        value: "dark" as ThemePreference,
+        label: t(UI_TEXT.shell.themeDark, lang),
+        icon: <Moon className="w-3.5 h-3.5 text-teal-400" />,
+      },
+    ],
+    [lang]
+  );
+
   const renderSidebar = (layoutPrefix: string) => (
     <div className="flex flex-col h-full bg-[#141413] text-zinc-100 border-r border-zinc-800/80 select-none">
       {/* Brand Header */}
@@ -214,7 +250,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Suspense>
       </nav>
 
-      {/* Bottom Patriotic Civic Motif */}
+      {/* Bottom Civic Strip */}
       <div className="px-4 py-3.5 border-t border-zinc-800/80 bg-zinc-950/60">
         <div className="flex items-center justify-center gap-2 text-[11px] font-medium text-zinc-300 tracking-wide">
           <span>Padhega India</span>
@@ -277,53 +313,58 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
-        <header className="sticky top-0 z-20 bg-[#faf9f6]/85 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 bg-[#faf9f6]/90 dark:bg-[#0a0a0c]/90 backdrop-blur-md border-b border-stone-200/80 dark:border-zinc-800/80 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label={t(UI_TEXT.shell.openMenu, lang)}
-              className="lg:hidden p-2 rounded-xl bg-white border border-stone-200 text-zinc-900 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer"
+              className="lg:hidden p-2 rounded-xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-stone-100 dark:hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-zinc-700 bg-white border border-stone-200/90 px-3 py-1.5 rounded-full shadow-2xs tabular-nums">
-              <span className="w-2 h-2 rounded-full bg-teal-600" />
+            <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 px-3 py-1.5 rounded-xl shadow-2xs tabular-nums">
+              <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400" />
               <span>
-                {t(UI_TEXT.shell.progress, lang)}: <strong className="text-zinc-950">{overallProgress}%</strong>
+                {t(UI_TEXT.shell.progress, lang)}:{" "}
+                <strong className="text-zinc-950 dark:text-white">{overallProgress}%</strong>
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Language Switcher */}
-            <div className="flex items-center gap-1.5 bg-white border border-stone-200 rounded-full px-2.5 py-1 shadow-2xs hover:border-stone-300 transition">
-              <Globe className="w-3.5 h-3.5 text-teal-700 shrink-0" />
-              <label htmlFor="lang-select" className="sr-only">
-                {t(UI_TEXT.shell.selectLanguage, lang)}
-              </label>
-              <select
-                id="lang-select"
-                value={lang}
-                onChange={(e) => setLang(e.target.value as Language)}
-                className="bg-transparent text-xs font-semibold text-zinc-900 focus:outline-none cursor-pointer pr-1"
-              >
-                {(Object.keys(LANGUAGE_META) as Language[]).map((code) => (
-                  <option key={code} value={code}>
-                    {LANGUAGE_META[code].nativeName}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="flex items-center gap-2">
+            {/* Theme Dropdown (Default: System) */}
+            <SelectMenu
+              size="sm"
+              align="right"
+              ariaLabel={t(UI_TEXT.shell.selectTheme, lang)}
+              value={theme}
+              onChange={(val) => setTheme(val)}
+              options={themeOptions}
+              buttonClassName="rounded-xl"
+            />
+
+            {/* Language Dropdown */}
+            <SelectMenu
+              size="sm"
+              align="right"
+              ariaLabel={t(UI_TEXT.shell.selectLanguage, lang)}
+              value={lang}
+              onChange={(val) => setLang(val as Language)}
+              options={langOptions}
+              icon={<Globe className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />}
+              buttonClassName="rounded-xl"
+            />
 
             {/* Notifications */}
             <div className="relative">
               <motion.button
                 whileTap={{ scale: 0.94 }}
+                whileHover={{ y: -1 }}
                 type="button"
                 onClick={() => setNotifOpen(!notifOpen)}
                 aria-label={t(UI_TEXT.shell.recentNotifications, lang)}
-                className="relative p-2 rounded-full bg-white border border-stone-200 text-zinc-700 hover:text-zinc-950 hover:bg-stone-50 shadow-2xs focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer transition"
+                className="relative p-2 rounded-xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-stone-50 dark:hover:bg-zinc-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer transition"
               >
                 <Bell className="w-4 h-4" />
                 {urgentRenewals.length > 0 ? (
@@ -331,29 +372,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {urgentRenewals.length}
                   </span>
                 ) : (
-                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-teal-600" />
+                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400" />
                 )}
               </motion.button>
 
               <AnimatePresence>
                 {notifOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    initial={{ opacity: 0, y: 6, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.97 }}
                     transition={{ duration: 0.16 }}
-                    className="absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-stone-200 shadow-xl p-3 z-40 space-y-3"
+                    className="absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 shadow-xl dark:shadow-black/50 p-3 z-40 space-y-3"
                   >
                     {urgentRenewals.length > 0 && (
                       <div>
-                        <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-amber-100">
-                          <span className="text-xs font-bold text-amber-900">
+                        <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-amber-100 dark:border-amber-900/50">
+                          <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
                             {tf(UI_TEXT.shell.renewalReminders, lang, { count: urgentRenewals.length })}
                           </span>
                           <Link
                             href="/progress"
                             onClick={() => setNotifOpen(false)}
-                            className="text-[11px] font-semibold text-teal-700 hover:underline"
+                            className="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline"
                           >
                             {t(UI_TEXT.shell.manage, lang)}
                           </Link>
@@ -364,12 +405,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                               <Link
                                 href="/progress"
                                 onClick={() => setNotifOpen(false)}
-                                className="block p-2 rounded-xl bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200/70"
+                                className="block p-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 hover:bg-amber-100/70 dark:hover:bg-amber-950/70 border border-amber-200/70 dark:border-amber-800/60"
                               >
-                                <p className="font-semibold text-amber-950 truncate">
+                                <p className="font-semibold text-amber-950 dark:text-amber-100 truncate">
                                   {r.opportunityTitle}
                                 </p>
-                                <p className="text-[10px] font-bold text-amber-700 mt-0.5 tabular-nums">
+                                <p className="text-[10px] font-bold text-amber-700 dark:text-amber-400 mt-0.5 tabular-nums">
                                   {r.daysLeft < 0
                                     ? tf(UI_TEXT.shell.overdueBy, lang, { days: Math.abs(r.daysLeft), date: r.renewalDate || "" })
                                     : r.daysLeft === 0
@@ -384,12 +425,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     )}
 
                     <div>
-                      <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-100">
-                        <span className="text-xs font-bold text-zinc-900">{t(UI_TEXT.shell.recentActivity, lang)}</span>
+                      <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-100 dark:border-zinc-800">
+                        <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                          {t(UI_TEXT.shell.recentActivity, lang)}
+                        </span>
                         <button
                           type="button"
                           onClick={() => setNotifOpen(false)}
-                          className="text-xs text-teal-700 font-medium hover:underline cursor-pointer"
+                          className="text-xs text-teal-700 dark:text-teal-400 font-medium hover:underline cursor-pointer"
                         >
                           {t(UI_TEXT.shell.close, lang)}
                         </button>
@@ -400,10 +443,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             <Link
                               href={act.href}
                               onClick={() => setNotifOpen(false)}
-                              className="block p-2 rounded-xl hover:bg-stone-100 text-zinc-700 transition-colors"
+                              className="block p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors"
                             >
-                              <p className="font-medium text-zinc-900">{t(act.label, lang)}</p>
-                              <p className="text-[10px] text-zinc-400 mt-0.5">{act.timestamp}</p>
+                              <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                                {t(act.label, lang)}
+                              </p>
+                              <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">
+                                {act.timestamp}
+                              </p>
                             </Link>
                           </li>
                         ))}
@@ -417,18 +464,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Profile & Auth Controls */}
             <Link
               href="/profile"
-              className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white hover:bg-stone-100 border border-stone-200 transition focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-xl bg-white dark:bg-zinc-900 hover:bg-stone-100 dark:hover:bg-zinc-800 border border-stone-200 dark:border-zinc-800 transition focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
-              <span className="w-6 h-6 rounded-full bg-zinc-900 text-white text-[11px] font-bold flex items-center justify-center">
+              <span className="w-6 h-6 rounded-lg bg-zinc-900 dark:bg-teal-600 text-white text-[11px] font-bold flex items-center justify-center">
                 {(profile.name?.[0] || "G").toUpperCase()}
               </span>
-              <span className="hidden sm:inline text-xs font-semibold text-zinc-900 max-w-[90px] truncate">
+              <span className="hidden sm:inline text-xs font-semibold text-zinc-900 dark:text-zinc-100 max-w-[90px] truncate">
                 {profile.name === "GUEST" || !profile.name ? t(UI_TEXT.shell.guest, lang) : profile.name}
               </span>
             </Link>
 
             {user ? (
-              <button
+              <motion.button
+                whileTap={{ scale: 0.96 }}
                 type="button"
                 onClick={async () => {
                   await signOut();
@@ -436,15 +484,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   router.refresh();
                 }}
                 title={`Signed in as ${user.email || "student"}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-stone-200 hover:bg-rose-50 hover:border-rose-200 text-xs font-semibold text-zinc-800 hover:text-rose-700 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-200 dark:hover:border-rose-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:text-rose-700 dark:hover:text-rose-300 transition cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden md:inline">{t(UI_TEXT.shell.signOut, lang)}</span>
-              </button>
+              </motion.button>
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-2xs transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-teal-800 dark:hover:bg-teal-400 text-white dark:text-zinc-950 text-xs font-semibold shadow-2xs transition"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>{t(UI_TEXT.shell.signIn, lang)}</span>
@@ -460,10 +508,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="bg-teal-50/90 border-b border-teal-200 px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="bg-teal-50/90 dark:bg-teal-950/60 border-b border-teal-200 dark:border-teal-800 px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              <div className="flex items-start gap-2.5 text-xs text-teal-950">
-                <CloudUpload className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 text-xs text-teal-950 dark:text-teal-100">
+                <CloudUpload className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
                 <p>
                   {t(UI_TEXT.shell.importBanner, lang)} (<strong>{user.email}</strong>)?
                 </p>
@@ -479,7 +527,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={dismissLocalMigration}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-zinc-700 hover:bg-stone-50 text-xs font-semibold cursor-pointer transition"
+                  className="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-stone-50 text-xs font-semibold cursor-pointer transition"
                 >
                   {t(UI_TEXT.shell.dismiss, lang)}
                 </button>
@@ -488,11 +536,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </AnimatePresence>
 
-        {/* Page Body */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        {/* Page Body (extra bottom padding so minimized launcher never covers bottom actions) */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>
+
+      {/* IRCTC-Style Floating Assistant (minimized by default, maximizes on click) */}
+      <FloatingAssistant />
     </div>
   );
 }
