@@ -28,7 +28,7 @@ import {
   Crown,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { LANGUAGE_META, t, UI_TEXT } from "@/lib/i18n";
+import { LANGUAGE_META, t, tf, UI_TEXT } from "@/lib/i18n";
 import { Language } from "@/types";
 
 interface NavItemConfig {
@@ -188,7 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <p className="mt-2 text-[10px] text-center text-indigo-300/80 flex items-center justify-center gap-1">
           <ShieldCheck className="w-3 h-3" />
-          Privacy-First • Demo MVP
+          {t(UI_TEXT.shell.privacyDemo, lang)}
         </p>
       </div>
     </div>
@@ -212,7 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setMobileNavOpen(false)}
-              aria-label="Close navigation menu"
+              aria-label={t(UI_TEXT.shell.closeMenu, lang)}
               className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 text-white hover:bg-white/20"
             >
               <X className="w-5 h-5" />
@@ -230,14 +230,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              aria-label="Open navigation menu"
+              aria-label={t(UI_TEXT.shell.openMenu, lang)}
               className="lg:hidden p-2 rounded-xl bg-indigo-50 text-indigo-900 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-indigo-900/80 bg-indigo-50/80 border border-indigo-100 px-3 py-1.5 rounded-full">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span>Progress: {overallProgress}%</span>
+              <span>{t(UI_TEXT.shell.progress, lang)}: {overallProgress}%</span>
             </div>
           </div>
 
@@ -246,7 +246,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-1.5 bg-white border border-indigo-200 rounded-full px-2.5 py-1 shadow-xs">
               <Globe className="w-4 h-4 text-indigo-600 shrink-0" />
               <label htmlFor="lang-select" className="sr-only">
-                Select Language
+                {t(UI_TEXT.shell.selectLanguage, lang)}
               </label>
               <select
                 id="lang-select"
@@ -267,7 +267,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setNotifOpen(!notifOpen)}
-                aria-label="Recent activity notifications"
+                aria-label={t(UI_TEXT.shell.recentNotifications, lang)}
                 className="relative p-2 rounded-full bg-white border border-indigo-100 text-indigo-800 hover:bg-indigo-50 shadow-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
               >
                 <Bell className="w-4 h-4" />
@@ -286,14 +286,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <div>
                       <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-amber-100">
                         <span className="text-xs font-bold text-amber-800">
-                          Renewal Reminders ({urgentRenewals.length})
+                          {tf(UI_TEXT.shell.renewalReminders, lang, { count: urgentRenewals.length })}
                         </span>
                         <Link
                           href="/progress"
                           onClick={() => setNotifOpen(false)}
                           className="text-[11px] font-semibold text-indigo-600 hover:underline"
                         >
-                          Manage
+                          {t(UI_TEXT.shell.manage, lang)}
                         </Link>
                       </div>
                       <ul className="space-y-1.5 max-h-36 overflow-y-auto">
@@ -309,10 +309,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                               </p>
                               <p className="text-[10px] font-bold text-amber-700 mt-0.5">
                                 {r.daysLeft < 0
-                                  ? `Overdue by ${Math.abs(r.daysLeft)}d (${r.renewalDate})`
+                                  ? tf(UI_TEXT.shell.overdueBy, lang, { days: Math.abs(r.daysLeft), date: r.renewalDate || "" })
                                   : r.daysLeft === 0
-                                  ? `Due today (${r.renewalDate})`
-                                  : `Due in ${r.daysLeft}d (${r.renewalDate})`}
+                                  ? tf(UI_TEXT.shell.dueToday, lang, { date: r.renewalDate || "" })
+                                  : tf(UI_TEXT.shell.dueIn, lang, { days: r.daysLeft, date: r.renewalDate || "" })}
                               </p>
                             </Link>
                           </li>
@@ -323,13 +323,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                   <div>
                     <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                      <span className="text-xs font-bold text-indigo-950">Recent Activity</span>
+                      <span className="text-xs font-bold text-indigo-950">{t(UI_TEXT.shell.recentActivity, lang)}</span>
                       <button
                         type="button"
                         onClick={() => setNotifOpen(false)}
                         className="text-xs text-indigo-600 hover:underline cursor-pointer"
                       >
-                        Close
+                        {t(UI_TEXT.shell.close, lang)}
                       </button>
                     </div>
                     <ul className="space-y-2 max-h-52 overflow-y-auto">
@@ -360,7 +360,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {(profile.name?.[0] || "G").toUpperCase()}
               </span>
               <span className="hidden sm:inline text-xs font-semibold text-indigo-950 max-w-[90px] truncate">
-                {profile.name || "GUEST"}
+                {profile.name === "GUEST" || !profile.name ? t(UI_TEXT.shell.guest, lang) : profile.name}
               </span>
             </Link>
 
@@ -376,7 +376,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-indigo-200 hover:bg-rose-50 hover:border-rose-200 text-xs font-semibold text-indigo-950 hover:text-rose-700 transition"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Sign Out</span>
+                <span className="hidden md:inline">{t(UI_TEXT.shell.signOut, lang)}</span>
               </button>
             ) : (
               <Link
@@ -384,7 +384,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold shadow-xs hover:from-indigo-700 hover:to-violet-700 transition"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In</span>
+                <span>{t(UI_TEXT.shell.signIn, lang)}</span>
               </Link>
             )}
           </div>
@@ -396,8 +396,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-start gap-2.5 text-xs text-indigo-950">
               <CloudUpload className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
               <p>
-                We found saved profile &amp; checklist details on this device. Would you
-                like to import them into your account (<strong>{user.email}</strong>)?
+                {t(UI_TEXT.shell.importBanner, lang)} (<strong>{user.email}</strong>)?
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -406,14 +405,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => void migrateLocalToSupabase()}
                 className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
               >
-                Import to Account
+                {t(UI_TEXT.shell.importToAccount, lang)}
               </button>
               <button
                 type="button"
                 onClick={dismissLocalMigration}
                 className="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold"
               >
-                Dismiss
+                {t(UI_TEXT.shell.dismiss, lang)}
               </button>
             </div>
           </div>

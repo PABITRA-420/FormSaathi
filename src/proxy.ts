@@ -4,7 +4,7 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 
 const PROTECTED_PATHS = ["/profile", "/progress"];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { url, publishableKey, isConfigured } = getSupabaseConfig();
 
   // If Supabase env vars are not configured yet, allow local demo mode to run smoothly

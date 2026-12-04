@@ -29,6 +29,7 @@ import {
   PRE_APPLICATION_MISTAKES,
 } from "@/lib/scholarships/guidance";
 import { useApp } from "@/context/AppContext";
+import { t, tf, UI_TEXT } from "@/lib/i18n";
 import { NormalizedScholarship, StudentProfile } from "@/types";
 
 const INITIAL_DESK_PROFILE: StudentProfile = {
@@ -226,13 +227,13 @@ export default function HelpdeskPage() {
             <Building2 className="w-3.5 h-3.5" />
             {isPro && deskBrand.trim()
               ? deskBrand.trim()
-              : "Cyber Café & College Helpdesk Mode"}
+              : t(UI_TEXT.helpdesk.badge, lang)}
           </div>
           <h1 className="text-2xl font-extrabold">
-            20-Second Student Eligibility Desk
+            {t(UI_TEXT.helpdesk.title, lang)}
           </h1>
           <p className="text-xs sm:text-sm text-indigo-100">
-            Check eligibility for walk-in students without affecting your personal account. Print or copy an exact document slip in seconds.
+            {t(UI_TEXT.helpdesk.subtitle, lang)}
           </p>
         </div>
 
@@ -243,7 +244,7 @@ export default function HelpdeskPage() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            New Student
+            {t(UI_TEXT.helpdesk.newStudent, lang)}
           </button>
           <button
             type="button"
@@ -251,7 +252,7 @@ export default function HelpdeskPage() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5" />
-            Copy Slip
+            {t(UI_TEXT.helpdesk.copySlip, lang)}
           </button>
           <button
             type="button"
@@ -259,7 +260,7 @@ export default function HelpdeskPage() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-white text-indigo-950 hover:bg-indigo-50 px-3.5 py-2 text-xs font-bold cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
-            Print Slip
+            {t(UI_TEXT.helpdesk.printSlip, lang)}
           </button>
         </div>
       </div>
@@ -269,7 +270,7 @@ export default function HelpdeskPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           <div>
             <label className="block text-xs font-bold text-indigo-950 mb-1">
-              State / Domicile
+              {t(UI_TEXT.helpdesk.stateLabel, lang)}
             </label>
             <select
               value={deskProfile.state}
@@ -288,7 +289,7 @@ export default function HelpdeskPage() {
 
           <div>
             <label className="block text-xs font-bold text-indigo-950 mb-1">
-              Course / Degree
+              {t(UI_TEXT.helpdesk.courseLabel, lang)}
             </label>
             <select
               value={deskProfile.course}
@@ -307,7 +308,7 @@ export default function HelpdeskPage() {
 
           <div>
             <label className="block text-xs font-bold text-indigo-950 mb-1">
-              Academic Year
+              {t(UI_TEXT.helpdesk.yearLabel, lang)}
             </label>
             <select
               value={deskProfile.year}
@@ -326,7 +327,7 @@ export default function HelpdeskPage() {
 
           <div>
             <label className="block text-xs font-bold text-indigo-950 mb-1">
-              Family Annual Income
+              {t(UI_TEXT.helpdesk.incomeLabel, lang)}
             </label>
             <select
               value={deskProfile.annualIncome}
@@ -345,7 +346,7 @@ export default function HelpdeskPage() {
 
           <div>
             <label className="block text-xs font-bold text-indigo-950 mb-1">
-              Category
+              {t(UI_TEXT.helpdesk.categoryLabel, lang)}
             </label>
             <select
               value={deskProfile.category}
@@ -367,7 +368,7 @@ export default function HelpdeskPage() {
 
           <div>
             <label className="block text-xs font-bold text-indigo-950 mb-1">
-              Institution Type
+              {t(UI_TEXT.helpdesk.institutionLabel, lang)}
             </label>
             <select
               value={deskProfile.institutionType}
@@ -391,8 +392,8 @@ export default function HelpdeskPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           <p className="text-xs font-semibold text-slate-600">
             {loading
-              ? "Loading official schemes..."
-              : `Found ${results.length} matching official schemes for this student`}
+              ? t(UI_TEXT.helpdesk.loadingSchemes, lang)
+              : tf(UI_TEXT.helpdesk.foundSchemes, lang, { count: results.length })}
           </p>
           <div className="flex flex-wrap items-center gap-3">
             {isPro && (
@@ -402,7 +403,7 @@ export default function HelpdeskPage() {
                 className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-800 cursor-pointer"
               >
                 <History className="w-3.5 h-3.5" />
-                Save Student to Shift
+                {t(UI_TEXT.helpdesk.saveToShift, lang)}
               </button>
             )}
             <label className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-950 cursor-pointer">
@@ -412,7 +413,7 @@ export default function HelpdeskPage() {
                 onChange={(e) => setIncludeVerify(e.target.checked)}
                 className="rounded border-indigo-300 text-indigo-600"
               />
-              Include &ldquo;Verify on Portal&rdquo; schemes
+              {t(UI_TEXT.helpdesk.includeVerify, lang)}
             </label>
           </div>
         </div>
@@ -424,7 +425,7 @@ export default function HelpdeskPage() {
           <div className="flex items-center gap-2">
             <Crown className="w-4 h-4 text-amber-600" />
             <h2 className="text-sm font-extrabold text-indigo-950">
-              Helpdesk Pro: Café Branding, Shift History &amp; Batch CSV
+              {t(UI_TEXT.helpdesk.proTitle, lang)}
             </h2>
           </div>
           {!isPro && (
@@ -433,7 +434,7 @@ export default function HelpdeskPage() {
               className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white self-start"
             >
               <Lock className="w-3.5 h-3.5" />
-              Unlock Helpdesk Pro
+              {t(UI_TEXT.helpdesk.unlockPro, lang)}
             </Link>
           )}
         </div>
@@ -443,7 +444,7 @@ export default function HelpdeskPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-indigo-950 mb-1">
-                  Cyber Café / College Name (Printed on Slips)
+                  {t(UI_TEXT.helpdesk.brandLabel, lang)}
                 </label>
                 <input
                   type="text"
@@ -456,11 +457,11 @@ export default function HelpdeskPage() {
 
               <div>
                 <label className="block text-xs font-bold text-indigo-950 mb-1">
-                  Batch CSV Check (Columns: name,state,course,year,income,category)
+                  {t(UI_TEXT.helpdesk.batchCsvLabel, lang)}
                 </label>
                 <label className="flex items-center justify-center gap-2 w-full rounded-xl border border-dashed border-indigo-300 bg-white hover:bg-indigo-50/40 px-3 py-2 text-xs font-bold text-indigo-800 cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
-                  Upload Student List (.csv)
+                  {t(UI_TEXT.helpdesk.uploadCsv, lang)}
                   <input
                     type="file"
                     accept=".csv,text/csv"
@@ -474,7 +475,7 @@ export default function HelpdeskPage() {
             {shiftHistory.length > 0 && (
               <div className="space-y-1.5">
                 <p className="text-xs font-bold text-indigo-950">
-                  Shift History ({shiftHistory.length})
+                  {tf(UI_TEXT.helpdesk.shiftHistory, lang, { count: shiftHistory.length })}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {shiftHistory.map((item) => (
@@ -495,7 +496,7 @@ export default function HelpdeskPage() {
               <div className="rounded-2xl bg-white border border-indigo-100 p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-bold text-indigo-950">
-                    Batch Results ({batchResults.length} students)
+                    {tf(UI_TEXT.helpdesk.batchResults, lang, { count: batchResults.length })}
                   </p>
                   <button
                     type="button"
@@ -503,7 +504,7 @@ export default function HelpdeskPage() {
                     className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    Export Results CSV
+                    {t(UI_TEXT.helpdesk.exportCsv, lang)}
                   </button>
                 </div>
                 <div className="max-h-48 overflow-y-auto text-xs divide-y divide-slate-100">
@@ -527,7 +528,7 @@ export default function HelpdeskPage() {
       {/* Printable Results */}
       {results.length === 0 && !loading ? (
         <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center text-sm text-slate-500">
-          No 100% matches found for this combination. Try enabling &ldquo;Include Verify on Portal schemes&rdquo;.
+          {t(UI_TEXT.helpdesk.noMatches, lang)}
         </div>
       ) : (
         <div className="space-y-3">
@@ -543,7 +544,7 @@ export default function HelpdeskPage() {
                     <div className="flex items-center gap-2 mb-1">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
                         <CheckCircle2 className="w-3 h-3" />
-                        {match.percentage}% Match
+                        {tf(UI_TEXT.eligibility.matchLabel, lang, { pct: match.percentage })}
                       </span>
                       <span className="text-[11px] font-semibold text-slate-500">
                         {sch.provider}
@@ -561,7 +562,7 @@ export default function HelpdeskPage() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 text-xs font-bold text-white shrink-0 self-start"
                     >
-                      Open Portal
+                      {t(UI_TEXT.helpdesk.openPortal, lang)}
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
@@ -569,16 +570,16 @@ export default function HelpdeskPage() {
 
                 <ul className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-slate-700 bg-slate-50 rounded-xl p-3 border border-slate-100">
                   <li>
-                    <strong className="text-indigo-950 block">Benefit:</strong>
+                    <strong className="text-indigo-950 block">{t(UI_TEXT.helpdesk.benefit, lang)}</strong>
                     {s3.howMuch}
                   </li>
                   <li>
-                    <strong className="text-indigo-950 block">Eligibility:</strong>
+                    <strong className="text-indigo-950 block">{t(UI_TEXT.helpdesk.eligibility, lang)}</strong>
                     {s3.whoQualifies}
                   </li>
                   <li>
                     <strong className="text-indigo-950 block">
-                      Documents to Collect:
+                      {t(UI_TEXT.helpdesk.docsToCollect, lang)}
                     </strong>
                     {s3.exactDocs.join(", ")}
                   </li>
@@ -593,7 +594,7 @@ export default function HelpdeskPage() {
       <div className="rounded-2xl bg-rose-50/70 border border-rose-200 p-4 text-xs text-rose-900 flex items-start gap-2.5">
         <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
         <div>
-          <p className="font-bold">Operator Verification Checklist:</p>
+          <p className="font-bold">{t(UI_TEXT.helpdesk.operatorChecklist, lang)}</p>
           <p className="mt-0.5">
             {PRE_APPLICATION_MISTAKES.map((m) => m.title[lang]).join(" • ")}
           </p>

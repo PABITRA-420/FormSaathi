@@ -50,7 +50,7 @@ FormSaathi helps Indian students—especially first-generation learners and stud
 - **UI & Language:** React `19.3.0`, TypeScript `5`, Tailwind CSS `v4`, `lucide-react`
 - **Backend & Auth:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`) with Row-Level Security (RLS) and Google OAuth
 - **Voice:** Browser Web Speech API (`SpeechRecognition` / `SpeechSynthesis`)
-- **Testing:** Node.js built-in test runner (`tests/phase6.test.ts`)
+- **Testing:** Node.js built-in test runner (`tests/*.test.ts`)
 
 ---
 
@@ -101,7 +101,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-or-anon-key
 npm run dev     # Start local development server at http://localhost:3000
 npm run lint    # Run ESLint
 npx tsc --noEmit # Type-check TypeScript
-npm test        # Run Phase 6 core logic test suite
+npm test        # Run all unit tests in tests/*.test.ts
 npm run build   # Build production bundle
 ```
 
@@ -110,6 +110,12 @@ npm run build   # Build production bundle
 ## Disclaimer
 
 Match scores, eligibility badges, and document readiness indicators are **indicative guidance only**. FormSaathi never charges fees for government schemes—always verify final eligibility, deadlines, and rules directly on official portals such as [scholarships.gov.in](https://scholarships.gov.in).
+
+---
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, verification checks, multilingual/privacy guidelines, and pull request conventions.
 
 ---
 

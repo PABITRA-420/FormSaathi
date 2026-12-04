@@ -27,7 +27,7 @@ import {
   getPlainLanguageSummary,
 } from "@/lib/scholarships/guidance";
 import { NormalizedScholarship, StudentProfile } from "@/types";
-import { t, UI_TEXT } from "@/lib/i18n";
+import { t, tf, UI_TEXT } from "@/lib/i18n";
 
 const CATEGORY_OPTIONS: Array<StudentProfile["category"]> = [
   "General",
@@ -183,10 +183,10 @@ export default function EligibilityPage() {
           </div>
           <div className="space-y-2">
             <h1 className="text-2xl font-extrabold text-indigo-950">
-              Sign In Required for Eligibility Check
+              {t(UI_TEXT.eligibility.signInTitle, lang)}
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              The 60-second Eligibility Check evaluates your profile against real official &amp; CSR scholarships and saves your results. Guests can explore demonstration scholarships without signing in.
+              {t(UI_TEXT.eligibility.signInDesc, lang)}
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -195,13 +195,13 @@ export default function EligibilityPage() {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 px-6 py-3 text-sm font-bold text-white shadow-md"
             >
               <LogIn className="w-4 h-4" />
-              Sign In / Create Account
+              {t(UI_TEXT.eligibility.signInBtn, lang)}
             </Link>
             <Link
               href="/scholarships"
               className="w-full sm:w-auto inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-700"
             >
-              Browse Demo Scholarships
+              {t(UI_TEXT.eligibility.browseDemoBtn, lang)}
             </Link>
           </div>
         </div>
@@ -215,13 +215,13 @@ export default function EligibilityPage() {
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700 mb-1.5">
             <Clock className="w-3.5 h-3.5" />
-            60-Second Eligibility Quiz
+            {t(UI_TEXT.eligibility.badge, lang)}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-indigo-950">
             {t(UI_TEXT.nav.eligibility, lang)}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Answer 6 quick questions to see scholarships matching your profile — no 5-page PDFs required.
+            {t(UI_TEXT.eligibility.subtitle, lang)}
           </p>
         </div>
       </div>
@@ -230,7 +230,9 @@ export default function EligibilityPage() {
       <div className="rounded-2xl bg-white border border-indigo-100 p-4 shadow-xs">
         <div className="flex items-center justify-between text-xs font-bold text-indigo-950 mb-2">
           <span>
-            {completed ? "Assessment Complete" : `Step ${step + 1} of ${steps.length}`}
+            {completed
+              ? t(UI_TEXT.eligibility.assessmentComplete, lang)
+              : tf(UI_TEXT.eligibility.stepOf, lang, { step: step + 1, total: steps.length })}
           </span>
           <span className="text-indigo-600">{progressPct}%</span>
         </div>
@@ -277,7 +279,7 @@ export default function EligibilityPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back
+              {t(UI_TEXT.eligibility.back, lang)}
             </button>
 
             {step < steps.length - 1 ? (
@@ -287,7 +289,7 @@ export default function EligibilityPage() {
                 onClick={() => setStep((s) => s + 1)}
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold shadow-sm cursor-pointer"
               >
-                Next
+                {t(UI_TEXT.eligibility.next, lang)}
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
@@ -298,7 +300,7 @@ export default function EligibilityPage() {
                 className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-40 text-white text-sm font-bold shadow-sm cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
-                See Matched Scholarships
+                {t(UI_TEXT.eligibility.seeMatches, lang)}
               </button>
             )}
           </div>
@@ -309,8 +311,8 @@ export default function EligibilityPage() {
             <div>
               <h2 className="text-lg font-extrabold text-indigo-950">
                 {loadingLive
-                  ? "Checking official & live scholarships..."
-                  : `${evaluatedLive.length} Official & Verified Scholarships Matched`}
+                  ? t(UI_TEXT.eligibility.checkingLive, lang)
+                  : tf(UI_TEXT.eligibility.matchedCount, lang, { count: evaluatedLive.length })}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
                 {draft.course} • {draft.year} • {draft.institutionType} •{" "}
@@ -318,7 +320,7 @@ export default function EligibilityPage() {
               </p>
               <p className="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                Indicative results saved to your profile. Always verify final rules on official portals.
+                {t(UI_TEXT.eligibility.indicativeSaved, lang)}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -331,7 +333,9 @@ export default function EligibilityPage() {
                     : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                 }`}
               >
-                {exactMatchOnly ? "100% Match Mode: ON" : "Showing All Possible"}
+                {exactMatchOnly
+                  ? t(UI_TEXT.eligibility.exactMatchOn, lang)
+                  : t(UI_TEXT.eligibility.showAllPossible, lang)}
               </button>
               <button
                 type="button"
@@ -341,7 +345,7 @@ export default function EligibilityPage() {
                 }}
                 className="px-4 py-2 rounded-xl bg-white border border-indigo-200 text-xs font-bold text-indigo-800 hover:bg-indigo-50 cursor-pointer"
               >
-                Re-check
+                {t(UI_TEXT.eligibility.recheck, lang)}
               </button>
             </div>
           </div>
@@ -350,7 +354,7 @@ export default function EligibilityPage() {
           {evaluatedLive.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Official &amp; Verified Scholarships
+                {t(UI_TEXT.eligibility.officialVerifiedHeading, lang)}
               </h3>
               <div className="grid grid-cols-1 gap-4">
                 {evaluatedLive.map(({ sch, match }) => {
@@ -371,7 +375,7 @@ export default function EligibilityPage() {
                               {sch.dataSourceType}
                             </span>
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                              {match.percentage}% Match
+                              {tf(UI_TEXT.eligibility.matchLabel, lang, { pct: match.percentage })}
                             </span>
                             {docReadiness.totalCount > 0 && (
                               <Link
@@ -383,8 +387,14 @@ export default function EligibilityPage() {
                                 }`}
                               >
                                 {docReadiness.isReady
-                                  ? `Ready (${docReadiness.readyCount}/${docReadiness.totalCount} docs)`
-                                  : `Docs: ${docReadiness.readyCount}/${docReadiness.totalCount}`}
+                                  ? tf(UI_TEXT.eligibility.readyDocsBadge, lang, {
+                                      ready: docReadiness.readyCount,
+                                      total: docReadiness.totalCount,
+                                    })
+                                  : tf(UI_TEXT.eligibility.docsCountBadge, lang, {
+                                      ready: docReadiness.readyCount,
+                                      total: docReadiness.totalCount,
+                                    })}
                               </Link>
                             )}
                           </div>
@@ -401,7 +411,7 @@ export default function EligibilityPage() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold shrink-0 self-start"
                           >
-                            Official Portal
+                            {t(UI_TEXT.eligibility.officialPortal, lang)}
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                         )}
@@ -409,15 +419,15 @@ export default function EligibilityPage() {
 
                       <ul className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1 text-xs text-slate-700">
                         <li>
-                          <strong className="text-indigo-950">How much you get:</strong>{" "}
+                          <strong className="text-indigo-950">{t(UI_TEXT.eligibility.howMuch, lang)}</strong>{" "}
                           {summary3.howMuch}
                         </li>
                         <li>
-                          <strong className="text-indigo-950">Who qualifies:</strong>{" "}
+                          <strong className="text-indigo-950">{t(UI_TEXT.eligibility.whoQualifies, lang)}</strong>{" "}
                           {summary3.whoQualifies}
                         </li>
                         <li>
-                          <strong className="text-indigo-950">Exact documents needed:</strong>{" "}
+                          <strong className="text-indigo-950">{t(UI_TEXT.eligibility.exactDocs, lang)}</strong>{" "}
                           {summary3.exactDocs.join(", ")}
                         </li>
                       </ul>
