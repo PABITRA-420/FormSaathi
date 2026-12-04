@@ -133,12 +133,12 @@ export default function ProStudioPage() {
 
       {/* Free vs Pro Comparison */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
+        <div className="rounded-2xl bg-white dark:bg-[#131316] border border-slate-200 dark:border-zinc-800 p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-slate-900">{t(UI_TEXT.pro.freeForever, lang)}</h2>
-            <span className="text-sm font-bold text-slate-600">₹0</span>
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-zinc-50">{t(UI_TEXT.pro.freeForever, lang)}</h2>
+            <span className="text-sm font-bold text-slate-600 dark:text-zinc-400">₹0</span>
           </div>
-          <ul className="space-y-2 text-xs text-slate-600">
+          <ul className="space-y-2 text-xs text-slate-600 dark:text-zinc-400">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               All official &amp; live scholarships, internships, jobs &amp; hackathons
@@ -154,25 +154,25 @@ export default function ProStudioPage() {
           </ul>
         </div>
 
-        <div className="rounded-2xl bg-[#faf9f6] border border-stone-200 p-5 space-y-3">
+        <div className="rounded-2xl bg-[#faf9f6] dark:bg-zinc-900/70 border border-stone-200 dark:border-zinc-800 p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-zinc-950 flex items-center gap-1.5">
+            <h2 className="text-base font-extrabold text-zinc-950 dark:text-zinc-50 flex items-center gap-1.5">
               <Crown className="w-4 h-4 text-amber-600" />
               FormSaathi Pro
             </h2>
-            <span className="text-sm font-extrabold text-teal-700">₹199 / year</span>
+            <span className="text-sm font-extrabold text-teal-700 dark:text-teal-400">₹199 / year</span>
           </div>
-          <ul className="space-y-2 text-xs text-zinc-900">
+          <ul className="space-y-2 text-xs text-zinc-900 dark:text-zinc-100">
             <li className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
               SOP &amp; Financial-Need Statement Studio (EN / HI / BN)
             </li>
             <li className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
               1-Click Browser Photo &amp; Scan Auto-Compressor (on /documents)
             </li>
             <li className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
               Helpdesk Pro: Café/College Branding, Shift History &amp; Batch CSV
             </li>
           </ul>
@@ -180,14 +180,14 @@ export default function ProStudioPage() {
       </section>
 
       {/* Pro Tool 1: SOP & Financial-Need Statement Studio */}
-      <section className="rounded-2xl bg-white border border-stone-200 p-6 shadow-xs space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-extrabold text-zinc-950 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-teal-700" />
+            <h2 className="text-lg font-extrabold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-teal-700 dark:text-teal-400" />
               {t(UI_TEXT.pro.sopTitle, lang)}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
               {t(UI_TEXT.pro.sopSubtitle, lang)}
             </p>
           </div>
@@ -197,12 +197,12 @@ export default function ProStudioPage() {
         </div>
 
         {!isPro ? (
-          <div className="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-8 text-center space-y-3">
+          <div className="rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-dashed border-slate-300 p-8 text-center space-y-3">
             <Lock className="w-7 h-7 text-slate-400 mx-auto" />
-            <p className="text-sm font-bold text-slate-800">
+            <p className="text-sm font-bold text-slate-800 dark:text-zinc-200">
               {t(UI_TEXT.pro.sopLockedTitle, lang)}
             </p>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
+            <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
               {t(UI_TEXT.pro.sopLockedDesc, lang)}
             </p>
           </div>
@@ -210,58 +210,58 @@ export default function ProStudioPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-6 space-y-3">
               <div>
-                <label className="block text-xs font-bold text-zinc-950 mb-1">
+                <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
                   {t(UI_TEXT.pro.targetScheme, lang)}
                 </label>
                 <input
                   type="text"
                   value={schemeName}
                   onChange={(e) => setSchemeName(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-950 mb-1">
+                <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
                   {t(UI_TEXT.pro.achievement, lang)}
                 </label>
                 <textarea
                   rows={2}
                   value={achievement}
                   onChange={(e) => setAchievement(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-950 mb-1">
+                <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
                   {t(UI_TEXT.pro.financialContext, lang)}
                 </label>
                 <textarea
                   rows={2}
                   value={financialContext}
                   onChange={(e) => setFinancialContext(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-2 text-xs"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-zinc-950 mb-1">
+                  <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
                     {t(UI_TEXT.pro.careerGoal, lang)}
                   </label>
                   <input
                     type="text"
                     value={careerGoal}
                     onChange={(e) => setCareerGoal(e.target.value)}
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-zinc-950 mb-1">
+                  <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
                     {t(UI_TEXT.pro.outputLanguage, lang)}
                   </label>
                   <select
                     value={sopLang}
                     onChange={(e) => setSopLang(e.target.value as "en" | "hi" | "bn")}
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs bg-white"
+                    className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-2 text-xs bg-white dark:bg-[#131316]"
                   >
                     <option value="en">English</option>
                     <option value="hi">हिन्दी (Hindi)</option>
@@ -271,18 +271,18 @@ export default function ProStudioPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 flex flex-col justify-between rounded-2xl bg-stone-50 border border-stone-200 p-4 space-y-3">
+            <div className="lg:col-span-6 flex flex-col justify-between rounded-2xl bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-4 space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-zinc-950">{t(UI_TEXT.pro.generatedDraft, lang)}</span>
-                <span className="font-semibold text-teal-700">{tf(UI_TEXT.pro.wordsCount, lang, { count: wordCount })}</span>
+                <span className="font-bold text-zinc-950 dark:text-zinc-50">{t(UI_TEXT.pro.generatedDraft, lang)}</span>
+                <span className="font-semibold text-teal-700 dark:text-teal-400">{tf(UI_TEXT.pro.wordsCount, lang, { count: wordCount })}</span>
               </div>
-              <pre className="whitespace-pre-wrap font-sans text-xs text-slate-800 leading-relaxed flex-1">
+              <pre className="whitespace-pre-wrap font-sans text-xs text-slate-800 dark:text-zinc-200 leading-relaxed flex-1">
                 {generatedSop}
               </pre>
               <button
                 type="button"
                 onClick={() => void handleCopySop()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-900 hover:bg-teal-800 px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 px-4 py-2 text-xs font-bold text-white cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
                 {t(UI_TEXT.pro.copyStatement, lang)}
@@ -293,14 +293,14 @@ export default function ProStudioPage() {
       </section>
 
       {/* Pro Tool 2: Fresher Resume & Skill-Gap Snapshot */}
-      <section className="rounded-2xl bg-white border border-stone-200 p-6 shadow-xs space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-extrabold text-zinc-950 flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-teal-700" />
+            <h2 className="text-lg font-extrabold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+              <UserCheck className="w-5 h-5 text-teal-700 dark:text-teal-400" />
               {t(UI_TEXT.pro.resumeTitle, lang)}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
               {t(UI_TEXT.pro.resumeSubtitle, lang)}
             </p>
           </div>
@@ -310,32 +310,32 @@ export default function ProStudioPage() {
         </div>
 
         {!isPro ? (
-          <div className="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-8 text-center space-y-2">
+          <div className="rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-dashed border-slate-300 p-8 text-center space-y-2">
             <Lock className="w-7 h-7 text-slate-400 mx-auto" />
-            <p className="text-sm font-bold text-slate-800">
+            <p className="text-sm font-bold text-slate-800 dark:text-zinc-200">
               {t(UI_TEXT.pro.resumeLocked, lang)}
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-7 rounded-2xl border border-slate-200 p-5 space-y-2 bg-white">
-              <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-zinc-800 p-5 space-y-2 bg-white dark:bg-[#131316]">
+              <div className="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-zinc-800/80 pb-3">
                 <div>
-                  <h3 className="text-base font-extrabold text-slate-900">
+                  <h3 className="text-base font-extrabold text-slate-900 dark:text-zinc-50">
                     {profile.name || "Student Name (Update in My Profile)"}
                   </h3>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 dark:text-zinc-400">
                     {profile.course || "Degree"} {profile.branch ? `• ${profile.branch}` : ""} •{" "}
                     {profile.year || "Year"} • {profile.state || "India"}
                   </p>
                   {profile.collegeName && (
-                    <p className="text-xs text-slate-500">{profile.collegeName}</p>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400">{profile.collegeName}</p>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-zinc-300 cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   {t(UI_TEXT.pro.print, lang)}
@@ -343,34 +343,34 @@ export default function ProStudioPage() {
               </div>
               <div className="text-xs space-y-1.5 pt-1">
                 <p>
-                  <strong className="text-zinc-950">{t(UI_TEXT.pro.skills, lang)}</strong>{" "}
+                  <strong className="text-zinc-950 dark:text-zinc-50">{t(UI_TEXT.pro.skills, lang)}</strong>{" "}
                   {profile.skills || "Add your skills in My Profile to populate this resume."}
                 </p>
                 <p>
-                  <strong className="text-zinc-950">{t(UI_TEXT.pro.targetRoles, lang)}</strong>{" "}
+                  <strong className="text-zinc-950 dark:text-zinc-50">{t(UI_TEXT.pro.targetRoles, lang)}</strong>{" "}
                   {profile.preferredCategories?.join(", ") || "Internships, Entry-Level Roles, Research"}
                 </p>
                 <Link
                   href="/profile"
-                  className="inline-block text-teal-700 font-bold hover:underline pt-1"
+                  className="inline-block text-teal-700 dark:text-teal-400 font-bold hover:underline pt-1"
                 >
                   {t(UI_TEXT.pro.editProfile, lang)}
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-5 rounded-2xl bg-teal-50/60 border border-stone-200 p-4 space-y-2.5">
-              <p className="text-xs font-bold text-zinc-950">
+            <div className="lg:col-span-5 rounded-2xl bg-teal-50/60 border border-stone-200 dark:border-zinc-800 p-4 space-y-2.5">
+              <p className="text-xs font-bold text-zinc-950 dark:text-zinc-50">
                 {tf(UI_TEXT.pro.recommendedSkills, lang, { branch: profile.branch || "Your Branch" })}
               </p>
               <ul className="space-y-1.5 text-xs">
                 {suggestedSkills.map((item) => (
                   <li key={item.skill} className="flex items-center justify-between">
-                    <span className="text-slate-700">{item.skill}</span>
+                    <span className="text-slate-700 dark:text-zinc-300">{item.skill}</span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         item.hasIt
-                          ? "bg-emerald-100 text-emerald-800"
+                          ? "bg-emerald-100 text-emerald-800 dark:text-emerald-300"
                           : "bg-amber-100 text-amber-800"
                       }`}
                     >

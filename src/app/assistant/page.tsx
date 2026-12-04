@@ -46,11 +46,11 @@ export default function AssistantPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-stone-200 pb-4">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950">
+      <div className="border-b border-stone-200 dark:border-zinc-800 pb-4">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
           {t(UI_TEXT.nav.assistant, lang)}
         </h1>
-        <p className="text-sm text-stone-600 mt-1 max-w-2xl">
+        <p className="text-sm text-stone-600 dark:text-zinc-400 mt-1 max-w-2xl">
           {t(UI_TEXT.voice.pageSubtitle, lang)}
         </p>
       </div>
@@ -62,8 +62,8 @@ export default function AssistantPage() {
 
         <aside className="lg:col-span-4 space-y-4">
           <SurfaceCard className="p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-zinc-950 flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-teal-700" />
+            <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-teal-700 dark:text-teal-400" />
               {t(UI_TEXT.voice.tryAsking, lang)}
             </h2>
             <div className="space-y-2">
@@ -74,25 +74,25 @@ export default function AssistantPage() {
                   whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={() => sendMessage(p)}
-                  className="group w-full flex items-center justify-between gap-2 text-left p-3 rounded-xl bg-stone-50 hover:bg-teal-50/70 border border-stone-200/90 hover:border-teal-300 text-xs font-medium text-zinc-800 transition-colors cursor-pointer"
+                  className="group w-full flex items-center justify-between gap-2 text-left p-3 rounded-xl bg-stone-50 dark:bg-zinc-900 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 border border-stone-200/90 dark:border-zinc-800 hover:border-teal-300 dark:hover:border-teal-700 text-xs font-medium text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
                 >
                   <span>&ldquo;{p}&rdquo;</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-teal-700 shrink-0 transition-colors" />
+                  <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-teal-700 dark:group-hover:text-teal-400 shrink-0 transition-colors" />
                 </motion.button>
               ))}
             </div>
           </SurfaceCard>
 
           <SurfaceCard delay={0.05} className="p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-zinc-950 flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-teal-700" />
+            <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" />
               {t(UI_TEXT.voice.detectedContext, lang)}
             </h2>
-            <dl className="divide-y divide-stone-100 text-xs">
+            <dl className="divide-y divide-stone-100 dark:divide-zinc-800 text-xs">
               {contextRows.map((row) => (
                 <div key={row.label} className="flex items-center justify-between py-1.5 gap-3">
-                  <dt className="text-stone-500">{row.label}</dt>
-                  <dd className="font-medium text-zinc-900 text-right truncate max-w-[60%]">
+                  <dt className="text-stone-500 dark:text-zinc-400">{row.label}</dt>
+                  <dd className="font-medium text-zinc-900 dark:text-zinc-100 text-right truncate max-w-[60%]">
                     {row.value}
                   </dd>
                 </div>
@@ -100,8 +100,8 @@ export default function AssistantPage() {
             </dl>
           </SurfaceCard>
 
-          <div className="rounded-xl bg-teal-50/70 border border-teal-200/80 p-4 text-xs text-teal-950 flex items-start gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+          <div className="rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60 p-4 text-xs text-teal-950 dark:text-teal-200 flex items-start gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
             <p className="leading-relaxed">{t(UI_TEXT.privacyBanner, lang)}</p>
           </div>
         </aside>

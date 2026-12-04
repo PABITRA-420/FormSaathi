@@ -74,22 +74,22 @@ export default function HelpPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-950">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 dark:text-zinc-50">
           {t(UI_TEXT.nav.help, lang)}
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-slate-600 dark:text-zinc-400 mt-1">
           Guides for voice interaction, privacy safety, and official scholarship portals.
         </p>
       </div>
 
       {/* Guidance Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl bg-white border border-stone-200 p-5 shadow-xs space-y-2">
-          <h2 className="text-sm font-bold text-zinc-950 flex items-center gap-2">
-            <Mic className="w-4 h-4 text-teal-700" />
+        <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-5 shadow-xs space-y-2">
+          <h2 className="text-sm font-bold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+            <Mic className="w-4 h-4 text-teal-700 dark:text-teal-400" />
             Voice Assistant Tips
           </h2>
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
             Use Chrome or Edge on desktop/Android for best Hindi, Bengali, and English
             speech recognition. Speak clearly after tapping the microphone button, and
             always review the confirmation card before saving details.
@@ -98,8 +98,8 @@ export default function HelpPage() {
             <span
               className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                 recSupported
-                  ? "bg-emerald-50 text-emerald-700"
-                  : "bg-amber-50 text-amber-700"
+                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
+                  : "bg-amber-50 dark:bg-amber-950/40 text-amber-700"
               }`}
             >
               Speech Input: {recSupported ? "Supported" : "Fallback to Text"}
@@ -107,8 +107,8 @@ export default function HelpPage() {
             <span
               className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                 synthSupported
-                  ? "bg-emerald-50 text-emerald-700"
-                  : "bg-amber-50 text-amber-700"
+                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400"
+                  : "bg-amber-50 dark:bg-amber-950/40 text-amber-700"
               }`}
             >
               Spoken Output: {synthSupported ? "Supported" : "Unavailable"}
@@ -116,12 +116,12 @@ export default function HelpPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-stone-200 p-5 shadow-xs space-y-2">
-          <h2 className="text-sm font-bold text-zinc-950 flex items-center gap-2">
+        <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-5 shadow-xs space-y-2">
+          <h2 className="text-sm font-bold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             Official Portals &amp; Safety
           </h2>
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
             When you are ready to apply for real government scholarships, visit the
             official National Scholarship Portal directly:
           </p>
@@ -129,7 +129,7 @@ export default function HelpPage() {
             href="https://scholarships.gov.in"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:underline pt-1"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline pt-1"
           >
             scholarships.gov.in (Official NSP)
             <ExternalLink className="w-3.5 h-3.5" />
@@ -138,10 +138,10 @@ export default function HelpPage() {
       </div>
 
       {/* Searchable FAQs */}
-      <section className="rounded-2xl bg-white border border-stone-200 p-6 shadow-xs space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-zinc-950 flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-teal-700" />
+          <h2 className="text-base font-bold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+            <HelpCircle className="w-4 h-4 text-teal-700 dark:text-teal-400" />
             Frequently Asked Questions
           </h2>
           <div className="relative w-full sm:w-64">
@@ -151,7 +151,7 @@ export default function HelpPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search FAQs..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
         </div>
@@ -162,7 +162,7 @@ export default function HelpPage() {
             return (
               <div
                 key={i}
-                className="rounded-2xl bg-[#faf9f6] border border-stone-200 overflow-hidden"
+                className="rounded-2xl bg-[#faf9f6] dark:bg-zinc-900/70 border border-stone-200 dark:border-zinc-800 overflow-hidden"
               >
                 <button
                   type="button"
@@ -170,17 +170,17 @@ export default function HelpPage() {
                   aria-expanded={isOpen}
                   className="w-full p-4 text-left flex items-center justify-between gap-3 focus:outline-none focus:ring-2 focus:ring-teal-600"
                 >
-                  <span className="text-sm font-bold text-zinc-950">
+                  <span className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
                     {t(faq.q, lang)}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-teal-700 shrink-0 transition-transform ${
+                    className={`w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 transition-transform ${
                       isOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <p className="px-4 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <p className="px-4 pb-4 text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
                     {t(faq.a, lang)}
                   </p>
                 )}
@@ -191,26 +191,26 @@ export default function HelpPage() {
       </section>
 
       {/* About Us & Founder LinkedIn */}
-      <section className="rounded-2xl bg-[#faf9f6] border border-stone-200 p-6 shadow-xs space-y-4">
+      <section className="rounded-2xl bg-[#faf9f6] dark:bg-zinc-900/70 border border-stone-200 dark:border-zinc-800 p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-teal-700" />
-          <h2 className="text-base font-bold text-zinc-950">About Us</h2>
+          <Users className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+          <h2 className="text-base font-bold text-zinc-950 dark:text-zinc-50">About Us</h2>
         </div>
 
-        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
           <strong>FormSaathi</strong> is built to help Indian students discover genuine scholarships, internships, jobs, and competitions in English, Hindi, and Bengali — with plain-language guidance, document readiness checks, and a strict privacy-first approach.
         </p>
 
-        <div className="rounded-2xl bg-white border border-stone-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-[#141413] text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
               KS
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-extrabold text-zinc-950">
+              <h3 className="text-sm sm:text-base font-extrabold text-zinc-950 dark:text-zinc-50">
                 KUSAL SARKAR
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Founder &amp; Creator • FormSaathi
               </p>
             </div>

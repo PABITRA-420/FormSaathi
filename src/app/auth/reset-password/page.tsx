@@ -84,31 +84,31 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="max-w-md mx-auto py-8">
-      <div className="rounded-2xl bg-white border border-stone-200 shadow-xl p-6 sm:p-8 space-y-5">
+      <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 shadow-xl p-6 sm:p-8 space-y-5">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-stone-100 text-teal-700 flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-zinc-800 text-teal-700 dark:text-teal-400 flex items-center justify-center mx-auto">
             <Lock className="w-6 h-6" />
           </div>
-          <h1 className="text-xl font-extrabold text-zinc-950">Set New Password</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-xl font-extrabold text-zinc-950 dark:text-zinc-50">Set New Password</h1>
+          <p className="text-xs text-slate-500 dark:text-zinc-400">
             Enter a new password for your FormSaathi account.
           </p>
         </div>
 
         {errorMsg && (
-          <div className="rounded-2xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 flex items-start gap-2">
+          <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 p-3 text-xs text-rose-800 dark:text-rose-300 flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {checkingSession ? (
-          <p className="text-center text-xs text-slate-500 py-4">
+          <p className="text-center text-xs text-slate-500 dark:text-zinc-400 py-4">
             Verifying reset link...
           </p>
         ) : sessionInvalid ? (
           <div className="space-y-4">
-            <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-800 flex items-start gap-2">
+            <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 p-4 text-xs text-rose-800 dark:text-rose-300 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <span>
                 This password reset link is invalid or has expired. Please request a
@@ -117,13 +117,13 @@ export default function ResetPasswordPage() {
             </div>
             <Link
               href="/login"
-              className="block w-full text-center py-3 rounded-xl bg-zinc-900 hover:bg-teal-800 text-white font-bold text-sm shadow-md"
+              className="block w-full text-center py-3 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 text-white font-bold text-sm shadow-md"
             >
               Back to Sign In
             </Link>
           </div>
         ) : done ? (
-          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-900 flex items-center gap-2">
+          <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 p-4 text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>Password updated! Redirecting to your profile...</span>
           </div>
@@ -132,7 +132,7 @@ export default function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="new-pw"
-                className="block text-xs font-bold text-zinc-950 mb-1.5"
+                className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
               >
                 New Password
               </label>
@@ -144,7 +144,7 @@ export default function ResetPasswordPage() {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
                 <button
                   type="button"
@@ -160,7 +160,7 @@ export default function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="confirm-pw"
-                className="block text-xs font-bold text-zinc-950 mb-1.5"
+                className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
               >
                 Confirm New Password
               </label>
@@ -171,14 +171,14 @@ export default function ResetPasswordPage() {
                 minLength={6}
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-zinc-900 hover:bg-teal-800 text-white font-bold text-sm shadow-md"
+              className="w-full py-3 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 text-white font-bold text-sm shadow-md"
             >
               {loading ? "Updating..." : "Update Password"}
             </button>

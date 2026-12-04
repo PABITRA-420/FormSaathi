@@ -127,7 +127,7 @@ export default function ProfilePage() {
       {cloudSyncError && (
         <div
           role="alert"
-          className="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-800 flex items-start gap-2.5"
+          className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 px-4 py-3 text-xs text-rose-800 dark:text-rose-300 flex items-start gap-2.5"
         >
           <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
           <p>Cloud sync warning: {cloudSyncError}</p>
@@ -135,7 +135,7 @@ export default function ProfilePage() {
       )}
 
       {/* Privacy Guarantee */}
-      <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm text-emerald-900 flex items-start gap-3">
+      <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-4 py-3 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 flex items-start gap-3">
         <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
         <p>{t(UI_TEXT.privacyBanner, lang)}</p>
       </div>
@@ -152,10 +152,10 @@ export default function ProfilePage() {
         if (!form.preferredWorkMode) missingTips.push("Preferred Work Mode");
         if (missingTips.length === 0) return null;
         return (
-          <div className="rounded-2xl bg-teal-50 border border-stone-200 px-4 py-3 text-xs text-zinc-950">
+          <div className="rounded-2xl bg-teal-50 dark:bg-teal-950/50 border border-stone-200 dark:border-zinc-800 px-4 py-3 text-xs text-zinc-950 dark:text-zinc-50">
             <span className="font-bold">Boost your match accuracy: </span>
             Add {missingTips.join(", ")} below so{" "}
-            <Link href="/opportunities" className="font-bold underline text-teal-700">
+            <Link href="/opportunities" className="font-bold underline text-teal-700 dark:text-teal-400">
               Opportunities For You
             </Link>{" "}
             can rank scholarships, internships, and jobs accurately.
@@ -165,13 +165,13 @@ export default function ProfilePage() {
 
       <form
         onSubmit={handleSave}
-        className="rounded-2xl bg-white border border-stone-200 shadow-sm p-6 sm:p-8 space-y-5"
+        className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 shadow-sm p-6 sm:p-8 space-y-5"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
             <label
               htmlFor="student-name"
-              className="block text-xs font-bold text-zinc-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               Full Name
             </label>
@@ -184,10 +184,10 @@ export default function ProfilePage() {
                 if (nameError) setNameError(null);
               }}
               placeholder="Enter your name"
-              className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-zinc-950 focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 ${
                 nameError
                   ? "border-rose-400 focus:ring-rose-400"
-                  : "border-stone-200 focus:ring-teal-600"
+                  : "border-stone-200 dark:border-zinc-800 focus:ring-teal-600"
               }`}
             />
             {nameError && (
@@ -198,7 +198,7 @@ export default function ProfilePage() {
           <div>
             <label
               htmlFor="student-college"
-              className="block text-xs font-bold text-zinc-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               College / University Name
             </label>
@@ -208,14 +208,14 @@ export default function ProfilePage() {
               value={form.collegeName || ""}
               onChange={(e) => setForm({ ...form, collegeName: e.target.value })}
               placeholder="e.g. Jadavpur University"
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm text-zinc-950 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
 
           <div>
             <label
               htmlFor="student-course"
-              className="block text-xs font-bold text-zinc-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               Degree / Course
             </label>
@@ -223,7 +223,7 @@ export default function ProfilePage() {
               id="student-course"
               value={form.course}
               onChange={(e) => setForm({ ...form, course: e.target.value })}
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm text-zinc-950 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 bg-white dark:bg-[#131316] focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="">Select course...</option>
               {COURSE_OPTIONS.map((c) => (
@@ -237,7 +237,7 @@ export default function ProfilePage() {
           <div>
             <label
               htmlFor="student-branch"
-              className="block text-xs font-bold text-zinc-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               Branch / Specialization
             </label>
@@ -248,7 +248,7 @@ export default function ProfilePage() {
               value={form.branch || ""}
               onChange={(e) => setForm({ ...form, branch: e.target.value })}
               placeholder="e.g. Computer Science, Mechanical, Civil, ECE"
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm text-zinc-950 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
             <datalist id="engineering-branch-options">
               <option value="CSE" />
@@ -281,8 +281,8 @@ export default function ProfilePage() {
                   onClick={() => setForm({ ...form, branch: b })}
                   className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border cursor-pointer transition ${
                     (form.branch || "").toLowerCase() === b.toLowerCase()
-                      ? "bg-zinc-900 text-white border-zinc-900"
-                      : "bg-stone-50 text-teal-800 border-stone-200 hover:bg-stone-100"
+                      ? "bg-zinc-900 dark:bg-teal-600 text-white border-zinc-900"
+                      : "bg-stone-50 dark:bg-zinc-900 text-teal-800 dark:text-teal-300 border-stone-200 dark:border-zinc-800 hover:bg-stone-100"
                   }`}
                 >
                   {b}
@@ -294,7 +294,7 @@ export default function ProfilePage() {
           <div>
             <label
               htmlFor="student-year"
-              className="block text-xs font-bold text-zinc-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               Current Academic Year
             </label>
@@ -302,7 +302,7 @@ export default function ProfilePage() {
               id="student-year"
               value={form.year}
               onChange={(e) => setForm({ ...form, year: e.target.value })}
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm text-zinc-950 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 bg-white dark:bg-[#131316] focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="">Select year...</option>
               {YEAR_OPTIONS.map((y) => (
@@ -316,7 +316,7 @@ export default function ProfilePage() {
           <div>
             <label
               htmlFor="student-grad"
-              className="block text-xs font-bold text-zinc-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               Expected Graduation Year
             </label>
@@ -326,14 +326,14 @@ export default function ProfilePage() {
               value={form.graduationYear || ""}
               onChange={(e) => setForm({ ...form, graduationYear: e.target.value })}
               placeholder="e.g. 2027"
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm text-zinc-950 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
 
           <div>
             <label
               htmlFor="student-inst"
-              className="block text-xs font-bold text-zinc-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               Institution Type
             </label>
@@ -346,7 +346,7 @@ export default function ProfilePage() {
                   institutionType: e.target.value as StudentProfile["institutionType"],
                 })
               }
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm text-zinc-950 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 bg-white dark:bg-[#131316] focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="">Select institution type...</option>
               {INSTITUTION_OPTIONS.map((inst) => (
@@ -360,7 +360,7 @@ export default function ProfilePage() {
           <div>
             <label
               htmlFor="student-income"
-              className="block text-xs font-bold text-zinc-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               Approximate Annual Family Income
             </label>
@@ -368,7 +368,7 @@ export default function ProfilePage() {
               id="student-income"
               value={form.annualIncome}
               onChange={(e) => setForm({ ...form, annualIncome: e.target.value })}
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm text-zinc-950 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 bg-white dark:bg-[#131316] focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="">Select income range...</option>
               {INCOME_OPTIONS.map((inc) => (
@@ -382,7 +382,7 @@ export default function ProfilePage() {
           <div>
             <label
               htmlFor="student-state"
-              className="block text-xs font-bold text-zinc-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               Home State / Location
             </label>
@@ -390,7 +390,7 @@ export default function ProfilePage() {
               id="student-state"
               value={form.state}
               onChange={(e) => setForm({ ...form, state: e.target.value })}
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm text-zinc-950 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 bg-white dark:bg-[#131316] focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="">Select state...</option>
               {STATE_OPTIONS.map((st) => (
@@ -404,7 +404,7 @@ export default function ProfilePage() {
           <div>
             <label
               htmlFor="student-workmode"
-              className="block text-xs font-bold text-zinc-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               Preferred Work / Learning Mode
             </label>
@@ -417,7 +417,7 @@ export default function ProfilePage() {
                   preferredWorkMode: e.target.value as StudentProfile["preferredWorkMode"],
                 })
               }
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm text-zinc-950 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 bg-white dark:bg-[#131316] focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="">Select mode...</option>
               {WORK_MODES.map((m) => (
@@ -432,7 +432,7 @@ export default function ProfilePage() {
         <div>
           <label
             htmlFor="student-skills"
-            className="block text-xs font-bold text-zinc-950 mb-1.5"
+            className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
           >
             Skills &amp; Career Interests
           </label>
@@ -442,12 +442,12 @@ export default function ProfilePage() {
             value={form.skills || ""}
             onChange={(e) => setForm({ ...form, skills: e.target.value })}
             placeholder="e.g. Python, Web Development, Data Science, Teaching"
-            className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm text-zinc-950 focus:outline-none focus:ring-2 focus:ring-teal-600"
+            className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
           />
         </div>
 
         <div>
-          <span className="block text-xs font-bold text-zinc-950 mb-2">
+          <span className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-2">
             Preferred Opportunity Categories
           </span>
           <div className="flex flex-wrap gap-2">
@@ -461,7 +461,7 @@ export default function ProfilePage() {
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
                     selected
                       ? "bg-teal-700 text-white shadow-xs"
-                      : "bg-teal-50 text-teal-800 hover:bg-stone-100"
+                      : "bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 hover:bg-stone-100"
                   }`}
                 >
                   {cat}
@@ -471,20 +471,20 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <label className="flex items-center gap-3 p-4 rounded-2xl bg-stone-50 border border-stone-200 cursor-pointer">
+        <label className="flex items-center gap-3 p-4 rounded-2xl bg-stone-50 dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 cursor-pointer">
           <input
             type="checkbox"
             checked={form.firstGen}
             onChange={(e) => setForm({ ...form, firstGen: e.target.checked })}
-            className="w-4 h-4 rounded text-teal-700 focus:ring-teal-600"
+            className="w-4 h-4 rounded text-teal-700 dark:text-teal-400 focus:ring-teal-600"
           />
-          <span className="text-sm font-medium text-zinc-950">
+          <span className="text-sm font-medium text-zinc-950 dark:text-zinc-50">
             I am a first-generation college learner in my family
           </span>
         </label>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <span className="text-xs text-slate-500 flex items-center gap-1.5">
+          <span className="text-xs text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             {user
               ? "Saved to your encrypted Supabase account"
@@ -513,7 +513,7 @@ export default function ProfilePage() {
                 });
                 setNameError(null);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition"
+              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-700 dark:text-zinc-300 font-semibold text-sm transition"
             >
               <RotateCcw className="w-4 h-4" />
               Reset
@@ -521,7 +521,7 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={cloudSyncStatus === "saving"}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-900 hover:bg-teal-800 disabled:opacity-50 text-white font-bold text-sm shadow-md shadow-zinc-950/10 transition focus:outline-none focus:ring-4 focus:ring-teal-500"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 disabled:opacity-50 text-white font-bold text-sm shadow-md shadow-zinc-950/10 transition focus:outline-none focus:ring-4 focus:ring-teal-500"
             >
               <Save className="w-4 h-4" />
               {cloudSyncStatus === "saving" ? "Saving..." : "Save Profile"}

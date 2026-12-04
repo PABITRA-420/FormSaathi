@@ -530,7 +530,7 @@ function OpportunitiesContent() {
               Indian Engineering &amp; Global Remote Discovery
             </span>
             {internshipSourceMode === "live" && liveState.isLive && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-xs font-bold text-emerald-200">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/400/20 border border-emerald-400/40 text-xs font-bold text-emerald-200">
                 <Radio className="w-3.5 h-3.5 animate-pulse" />
                 LIVE API + OFFICIAL SOURCES
               </span>
@@ -554,7 +554,7 @@ function OpportunitiesContent() {
           </div>
           <Link
             href="/profile"
-            className="px-3.5 py-2 rounded-xl bg-white text-zinc-950 text-xs font-bold hover:bg-stone-100 transition"
+            className="px-3.5 py-2 rounded-xl bg-white text-zinc-950 dark:bg-zinc-100 dark:text-zinc-950 text-xs font-bold hover:bg-stone-100 transition"
           >
             Update Profile
           </Link>
@@ -562,7 +562,7 @@ function OpportunitiesContent() {
       </div>
 
       {/* Multi-Provider Status & Refresh Bar */}
-      <div className="rounded-2xl bg-white border border-stone-200 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
+      <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {internshipSourceMode === "live" ? (
             liveState.providers.length > 0 ? (
@@ -572,16 +572,16 @@ function OpportunitiesContent() {
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold ${
                     p.ok
                       ? p.isLive
-                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                        : "bg-teal-50 text-teal-800 border border-stone-200"
-                      : "bg-rose-50 text-rose-700 border border-rose-200"
+                        ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
+                        : "bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 border border-stone-200 dark:border-zinc-800"
+                      : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 border border-rose-200 dark:border-rose-800/60"
                   }`}
                 >
                   {p.name}: {p.ok ? `${p.count} loaded` : "Unavailable"}
                 </span>
               ))
             ) : (
-              <span className="text-teal-700 font-semibold">
+              <span className="text-teal-700 dark:text-teal-400 font-semibold">
                 Connecting to internship providers...
               </span>
             )
@@ -595,12 +595,12 @@ function OpportunitiesContent() {
         <div className="flex flex-wrap items-center gap-2">
           {!user ? (
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">
+              <span className="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 dark:text-amber-200 text-xs font-bold">
                 Guest Demo Mode (Sign in to unlock live &amp; official opportunities)
               </span>
               <Link
                 href="/login?next=/opportunities"
-                className="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-teal-800 text-white text-xs font-bold transition"
+                className="px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 text-white text-xs font-bold transition"
               >
                 Sign In for Real Data
               </Link>
@@ -614,7 +614,7 @@ function OpportunitiesContent() {
                 void fetchLiveJobs({ page: liveJobsState.page, refresh: true });
                 void fetchLiveCompetitions({ page: liveCompState.page, refresh: true });
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-bold transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-bold transition"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
@@ -628,7 +628,7 @@ function OpportunitiesContent() {
       </div>
 
       {/* Transparency Banner */}
-      <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs text-amber-900 flex items-start gap-2.5">
+      <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
         <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
         <p>
           <strong>Source Labels:</strong> <strong>LIVE API</strong> entries come from
@@ -640,39 +640,39 @@ function OpportunitiesContent() {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-white border border-stone-200 p-4 shadow-xs">
-          <p className="text-xs text-slate-500 font-medium">Visible Matching</p>
-          <p className="text-2xl font-extrabold text-zinc-950 mt-1">{counts.total}</p>
+        <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-4 shadow-xs">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">Visible Matching</p>
+          <p className="text-2xl font-extrabold text-zinc-950 dark:text-zinc-50 mt-1">{counts.total}</p>
         </div>
-        <div className="rounded-2xl bg-white border border-stone-200 p-4 shadow-xs">
-          <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
-            <GraduationCap className="w-3.5 h-3.5 text-teal-700" />
+        <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-4 shadow-xs">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium flex items-center gap-1.5">
+            <GraduationCap className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
             Scholarships (Demo)
           </p>
-          <p className="text-2xl font-extrabold text-teal-700 mt-1">
+          <p className="text-2xl font-extrabold text-teal-700 dark:text-teal-400 mt-1">
             {counts.scholarship}
           </p>
         </div>
-        <div className="rounded-2xl bg-white border border-stone-200 p-4 shadow-2xs">
-          <p className="text-xs text-stone-500 font-medium flex items-center gap-1.5">
-            <BriefcaseBusiness className="w-3.5 h-3.5 text-teal-700" />
+        <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-4 shadow-2xs">
+          <p className="text-xs text-stone-500 dark:text-zinc-400 font-medium flex items-center gap-1.5">
+            <BriefcaseBusiness className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
             Internships
           </p>
-          <p className="text-2xl font-bold text-teal-700 mt-1 tabular-nums">
+          <p className="text-2xl font-bold text-teal-700 dark:text-teal-400 mt-1 tabular-nums">
             {counts.internship}
           </p>
         </div>
-        <div className="rounded-2xl bg-white border border-stone-200 p-4 shadow-xs">
-          <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
+        <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-4 shadow-xs">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium flex items-center gap-1.5">
             <Briefcase className="w-3.5 h-3.5 text-emerald-600" />
             Jobs (Demo)
           </p>
-          <p className="text-2xl font-extrabold text-emerald-700 mt-1">{counts.job}</p>
+          <p className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">{counts.job}</p>
         </div>
       </div>
 
       {/* Tabs + Engineering Domain Filters + Search */}
-      <div className="rounded-2xl bg-white border border-stone-200 p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap gap-2">
           {(
             [
@@ -693,14 +693,14 @@ function OpportunitiesContent() {
               className={`relative px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 tab === tItem.id
                   ? "text-white"
-                  : "bg-stone-100 text-zinc-700 hover:bg-stone-200/80"
+                  : "bg-stone-100 dark:bg-zinc-800 text-zinc-700 hover:bg-stone-200/80"
               }`}
             >
               {tab === tItem.id && (
                 <motion.span
                   layoutId="opp-tab-pill"
                   transition={SPRING_SNAPPY}
-                  className="absolute inset-0 rounded-xl bg-zinc-900 shadow-2xs"
+                  className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-teal-600 shadow-2xs"
                 />
               )}
               <span className="relative z-10">{tItem.label}</span>
@@ -709,8 +709,8 @@ function OpportunitiesContent() {
         </div>
 
         {/* Indian / Engineering / Research Track Pills */}
-        <div className="space-y-2 pt-1 border-t border-slate-100">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-zinc-800/80">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
             Track &amp; Engineering Streams
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -736,8 +736,8 @@ function OpportunitiesContent() {
                 onClick={() => setDomainFilter(d.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                   domainFilter === d.id
-                    ? "bg-zinc-900 hover:bg-teal-800 text-white border-transparent shadow-xs"
-                    : "bg-slate-50 text-slate-700 border-slate-200 hover:border-stone-200 hover:bg-stone-100/50"
+                    ? "bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 text-white border-transparent shadow-xs"
+                    : "bg-slate-50 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-zinc-800 hover:border-stone-200 hover:bg-stone-100/50"
                 }`}
               >
                 {d.label}
@@ -769,7 +769,7 @@ function OpportunitiesContent() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Keyword, org, VLSI, Python..."
               aria-label="Search opportunities"
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 bg-[#faf9f6] text-xs sm:text-sm text-zinc-950 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 text-xs sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
 
@@ -777,7 +777,7 @@ function OpportunitiesContent() {
             aria-label="India or Worldwide API scope"
             value={countryScope}
             onChange={(e) => setCountryScope(e.target.value as "IN" | "all")}
-            className="sm:col-span-2 rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-950"
+            className="sm:col-span-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-[#131316] px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
           >
             <option value="IN">Accepts India (IN)</option>
             <option value="all">Worldwide (All)</option>
@@ -787,7 +787,7 @@ function OpportunitiesContent() {
             aria-label="Filter by work mode"
             value={workModeFilter}
             onChange={(e) => setWorkModeFilter(e.target.value as "all" | WorkMode)}
-            className="sm:col-span-2 rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-950"
+            className="sm:col-span-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-[#131316] px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
           >
             <option value="all">All Work Modes</option>
             <option value="On-site">On-site</option>
@@ -799,7 +799,7 @@ function OpportunitiesContent() {
             aria-label="Filter by location"
             value={locationFilter}
             onChange={(e) => setLocationFilter(e.target.value)}
-            className="sm:col-span-2 rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-950"
+            className="sm:col-span-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-[#131316] px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
           >
             <option value="all">All Locations</option>
             {locations.map((loc) => (
@@ -813,7 +813,7 @@ function OpportunitiesContent() {
             aria-label="Filter by source"
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
-            className="sm:col-span-2 rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-950"
+            className="sm:col-span-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-[#131316] px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
           >
             <option value="all">All Sources</option>
             {sourcesList.map((src) => (
@@ -825,7 +825,7 @@ function OpportunitiesContent() {
 
           <button
             type="submit"
-            className="sm:col-span-1 rounded-xl bg-zinc-900 hover:bg-teal-800 text-white text-xs font-bold py-2 px-3 transition"
+            className="sm:col-span-1 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 text-white text-xs font-bold py-2 px-3 transition"
           >
             Go
           </button>
@@ -840,7 +840,7 @@ function OpportunitiesContent() {
               onChange={(e) =>
                 setCompSubCatFilter(e.target.value as "all" | CompetitionSubCategory)
               }
-              className="rounded-xl border border-stone-200 bg-[#faf9f6] px-2.5 py-2 text-xs font-semibold text-zinc-950"
+              className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
             >
               <option value="all">All Competition Types</option>
               <option value="hackathon">Hackathons</option>
@@ -852,12 +852,12 @@ function OpportunitiesContent() {
               <option value="entrepreneurship">Entrepreneurship</option>
             </select>
 
-            <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#faf9f6] border border-stone-200 text-xs font-semibold text-zinc-950 cursor-pointer">
+            <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#faf9f6] dark:bg-zinc-900/70 border border-stone-200 dark:border-zinc-800 text-xs font-semibold text-zinc-950 dark:text-zinc-50 cursor-pointer">
               <input
                 type="checkbox"
                 checked={beginnerOnly}
                 onChange={(e) => setBeginnerOnly(e.target.checked)}
-                className="rounded text-teal-700"
+                className="rounded text-teal-700 dark:text-teal-400"
               />
               Beginner-Friendly Only
             </label>
@@ -873,7 +873,7 @@ function OpportunitiesContent() {
               onChange={(e) =>
                 setJobCategoryFilter(e.target.value as "all" | JobCategoryGroup)
               }
-              className="rounded-xl border border-stone-200 bg-[#faf9f6] px-2.5 py-2 text-xs font-semibold text-zinc-950"
+              className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
             >
               <option value="all">All Job Categories</option>
               <option value="software_it">Software &amp; IT</option>
@@ -890,7 +890,7 @@ function OpportunitiesContent() {
                   e.target.value as "all" | ExperienceClassification
                 )
               }
-              className="rounded-xl border border-stone-200 bg-[#faf9f6] px-2.5 py-2 text-xs font-semibold text-zinc-950"
+              className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
             >
               <option value="all">All Experience Levels</option>
               <option value="explicit_fresher">Fresher Friendly</option>
@@ -903,7 +903,7 @@ function OpportunitiesContent() {
               aria-label="Filter by employment type"
               value={employmentTypeFilter}
               onChange={(e) => setEmploymentTypeFilter(e.target.value)}
-              className="rounded-xl border border-stone-200 bg-[#faf9f6] px-2.5 py-2 text-xs font-semibold text-zinc-950"
+              className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
             >
               <option value="all">All Employment Types</option>
               <option value="Full Time">Full Time</option>
@@ -916,7 +916,7 @@ function OpportunitiesContent() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
+        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600 dark:text-zinc-400">
           <label className="inline-flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
@@ -924,7 +924,7 @@ function OpportunitiesContent() {
               onChange={(e) =>
                 setDeadlineFilter(e.target.checked ? "has_deadline" : "all")
               }
-              className="rounded text-teal-700"
+              className="rounded text-teal-700 dark:text-teal-400"
             />
             Has explicit deadline
           </label>
@@ -933,7 +933,7 @@ function OpportunitiesContent() {
               type="checkbox"
               checked={showExpiredOrIneligible}
               onChange={(e) => setShowExpiredOrIneligible(e.target.checked)}
-              className="rounded text-teal-700"
+              className="rounded text-teal-700 dark:text-teal-400"
             />
             Show expired or restricted listings
           </label>
@@ -944,7 +944,7 @@ function OpportunitiesContent() {
       {internshipSourceMode === "live" && liveState.error && (
         <div
           role="alert"
-          className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 p-4 text-xs sm:text-sm text-rose-800 dark:text-rose-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="flex items-start gap-2.5">
             <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
@@ -966,21 +966,21 @@ function OpportunitiesContent() {
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-56 rounded-2xl bg-white border border-stone-200 p-6 animate-pulse space-y-3"
+              className="h-56 rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-6 animate-pulse space-y-3"
             >
-              <div className="h-4 w-24 bg-stone-100 rounded" />
-              <div className="h-5 w-3/4 bg-stone-100 rounded" />
-              <div className="h-3 w-full bg-slate-100 rounded" />
-              <div className="h-3 w-2/3 bg-slate-100 rounded" />
+              <div className="h-4 w-24 bg-stone-100 dark:bg-zinc-800 rounded" />
+              <div className="h-5 w-3/4 bg-stone-100 dark:bg-zinc-800 rounded" />
+              <div className="h-3 w-full bg-slate-100 dark:bg-zinc-800 rounded" />
+              <div className="h-3 w-2/3 bg-slate-100 dark:bg-zinc-800 rounded" />
             </div>
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-stone-200 p-10 text-center space-y-3">
-          <p className="text-base font-bold text-zinc-950">
+        <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-10 text-center space-y-3">
+          <p className="text-base font-bold text-zinc-950 dark:text-zinc-50">
             No opportunities match your current filters
           </p>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-zinc-400">
             Try switching tracks, clearing keywords, or selecting &ldquo;Worldwide (All)&rdquo;.
           </p>
           <button
@@ -1015,7 +1015,7 @@ function OpportunitiesContent() {
               return (
                 <article
                   key={opp.id}
-                  className="rounded-2xl bg-white border border-stone-200 shadow-sm hover:shadow-md transition p-5 sm:p-6 flex flex-col justify-between space-y-4"
+                  className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 shadow-sm hover:shadow-md transition p-5 sm:p-6 flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1023,9 +1023,9 @@ function OpportunitiesContent() {
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                             badge === "LIVE API"
-                              ? "bg-emerald-100 text-emerald-800"
+                              ? "bg-emerald-100 text-emerald-800 dark:text-emerald-300"
                               : badge === "OFFICIAL SOURCE"
-                              ? "bg-stone-100 text-teal-800"
+                              ? "bg-stone-100 dark:bg-zinc-800 text-teal-800 dark:text-teal-300"
                               : badge === "NEEDS VERIFICATION"
                               ? "bg-sky-100 text-sky-800"
                               : "bg-amber-100 text-amber-800"
@@ -1039,24 +1039,24 @@ function OpportunitiesContent() {
                           </span>
                         )}
                         {opp.experienceClassification === "explicit_fresher" && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 dark:text-teal-300">
                             FRESHER FRIENDLY
                           </span>
                         )}
                         {opp.experienceClassification === "entry_level" && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-teal-800">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 dark:bg-zinc-800 text-teal-800 dark:text-teal-300">
                             ENTRY LEVEL
                           </span>
                         )}
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                             match.eligibilityStatus === "eligible"
-                              ? "bg-emerald-100 text-emerald-800"
+                              ? "bg-emerald-100 text-emerald-800 dark:text-emerald-300"
                               : match.eligibilityStatus === "needs_verification"
                               ? "bg-sky-100 text-sky-800"
                               : match.eligibilityStatus === "expired"
-                              ? "bg-slate-200 text-slate-700"
-                              : "bg-rose-100 text-rose-800"
+                              ? "bg-slate-200 text-slate-700 dark:text-zinc-300"
+                              : "bg-rose-100 text-rose-800 dark:text-rose-300"
                           }`}
                         >
                           {match.eligibilityStatus === "eligible"
@@ -1075,11 +1075,11 @@ function OpportunitiesContent() {
                         aria-label={isSaved ? "Remove saved opportunity" : "Save opportunity"}
                         className={`p-2 rounded-xl transition ${
                           isSaved
-                            ? "bg-stone-100 text-teal-700"
-                            : "hover:bg-stone-100 text-slate-500"
+                            ? "bg-stone-100 dark:bg-zinc-800 text-teal-700 dark:text-teal-400"
+                            : "hover:bg-stone-100 text-slate-500 dark:text-zinc-400"
                         }`}
                       >
-                        <Bookmark className={`w-4 h-4 ${isSaved ? "fill-teal-700 text-teal-700" : ""}`} />
+                        <Bookmark className={`w-4 h-4 ${isSaved ? "fill-teal-700 text-teal-700 dark:text-teal-400" : ""}`} />
                       </button>
                     </div>
 
@@ -1089,44 +1089,44 @@ function OpportunitiesContent() {
                         <img
                           src={opp.companyLogo}
                           alt={opp.organisation}
-                          className="w-10 h-10 rounded-xl object-contain border border-slate-100 bg-white shrink-0"
+                          className="w-10 h-10 rounded-xl object-contain border border-slate-100 dark:border-zinc-800/80 bg-white dark:bg-[#131316] shrink-0"
                         />
                       ) : (
-                        <div className="w-10 h-10 rounded-xl bg-teal-50 border border-stone-200 flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-stone-200 dark:border-zinc-800 flex items-center justify-center shrink-0">
                           <Building2 className="w-5 h-5 text-teal-600" />
                         </div>
                       )}
                       <div className="min-w-0">
-                        <h3 className="text-base sm:text-lg font-bold text-zinc-950 leading-snug">
+                        <h3 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-zinc-50 leading-snug">
                           {opp.title}
                         </h3>
-                        <p className="text-xs font-medium text-slate-500">
+                        <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
                           {opp.organisation}
                         </p>
                       </div>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed line-clamp-3">
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-zinc-300 leading-relaxed line-clamp-3">
                       {opp.description}
                     </p>
 
-                    <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-slate-600">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-100">
+                    <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-slate-600 dark:text-zinc-400">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800/80">
                         <MapPin className="w-3.5 h-3.5 text-teal-600" />
                         {opp.location} • {opp.workMode}
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-100">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-zinc-900 border border-slate-100 dark:border-zinc-800/80">
                         <Clock className="w-3.5 h-3.5 text-amber-600" />
                         {opp.deadline ? `Deadline: ${opp.deadline}` : "Check official window"}
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-50 text-teal-800">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-50 dark:bg-zinc-900 text-teal-800 dark:text-teal-300">
                         {opp.stipendOrSalary}
                       </span>
                     </div>
 
-                    <div className="rounded-2xl bg-[#faf9f6] border border-stone-200 p-3 space-y-1.5 text-xs">
+                    <div className="rounded-2xl bg-[#faf9f6] dark:bg-zinc-900/70 border border-stone-200 dark:border-zinc-800 p-3 space-y-1.5 text-xs">
                       {match.reasons.map((r, i) => (
-                        <p key={`r-${i}`} className="text-emerald-800 flex items-center gap-1.5">
+                        <p key={`r-${i}`} className="text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                           {r}
                         </p>
@@ -1162,7 +1162,7 @@ function OpportunitiesContent() {
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 space-y-3">
+                  <div className="pt-3 border-t border-slate-100 dark:border-zinc-800/80 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <select
@@ -1176,7 +1176,7 @@ function OpportunitiesContent() {
                               updateOpportunityTracking(opp.id, opp.title, val);
                             }
                           }}
-                          className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-bold text-zinc-950 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                          className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-900 px-3 py-1.5 text-xs font-bold text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
                         >
                           <option value="">Track Status...</option>
                           {STATUS_OPTIONS.map((opt) => (
@@ -1196,7 +1196,7 @@ function OpportunitiesContent() {
                               setNotesDraft(tracking?.notes || "");
                             }
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-xs font-semibold text-slate-700 dark:text-zinc-300"
                         >
                           <FileEdit className="w-3.5 h-3.5" />
                           Notes
@@ -1219,7 +1219,7 @@ function OpportunitiesContent() {
                           href={opp.applicationUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-teal-800 text-white text-xs font-bold shadow-xs"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 text-white text-xs font-bold shadow-xs"
                         >
                           {badge === "OFFICIAL SOURCE"
                             ? "Visit Official Portal"
@@ -1238,7 +1238,7 @@ function OpportunitiesContent() {
                           value={notesDraft}
                           onChange={(e) => setNotesDraft(e.target.value)}
                           placeholder="Add personal application notes or reminders..."
-                          className="flex-1 rounded-xl border border-stone-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"
+                          className="flex-1 rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"
                         />
                         <button
                           type="button"
@@ -1269,18 +1269,18 @@ function OpportunitiesContent() {
                 type="button"
                 disabled={liveState.page <= 1 || liveState.loading}
                 onClick={() => void fetchLiveInternships({ page: liveState.page - 1 })}
-                className="px-4 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold text-zinc-900 disabled:opacity-40"
+                className="px-4 py-2 rounded-xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 text-xs font-bold text-zinc-900 dark:text-zinc-100 disabled:opacity-40"
               >
                 ← Previous Page
               </button>
-              <span className="text-xs font-semibold text-slate-600">
+              <span className="text-xs font-semibold text-slate-600 dark:text-zinc-400">
                 Page {liveState.page} of {Math.max(1, Math.ceil(liveState.totalCount / 20))} • {liveState.totalCount} live API listings
               </span>
               <button
                 type="button"
                 disabled={liveState.page * 20 >= liveState.totalCount || liveState.loading}
                 onClick={() => void fetchLiveInternships({ page: liveState.page + 1 })}
-                className="px-4 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold text-zinc-900 disabled:opacity-40"
+                className="px-4 py-2 rounded-xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 text-xs font-bold text-zinc-900 dark:text-zinc-100 disabled:opacity-40"
               >
                 Next Page →
               </button>
@@ -1290,8 +1290,8 @@ function OpportunitiesContent() {
       )}
 
       {/* Approved Outbound Directories */}
-      <section className="rounded-2xl bg-white border border-stone-200 p-5 sm:p-6 shadow-xs space-y-3">
-        <h2 className="text-base font-bold text-zinc-950">
+      <section className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-5 sm:p-6 shadow-xs space-y-3">
+        <h2 className="text-base font-bold text-zinc-950 dark:text-zinc-50">
           Verified Official Portals &amp; Public Opportunity Directories
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1301,13 +1301,13 @@ function OpportunitiesContent() {
               href={dir.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-3.5 rounded-2xl bg-[#faf9f6] hover:bg-stone-100 border border-stone-200 transition flex items-start justify-between gap-2"
+              className="p-3.5 rounded-2xl bg-[#faf9f6] dark:bg-zinc-900/70 hover:bg-stone-100 border border-stone-200 dark:border-zinc-800 transition flex items-start justify-between gap-2"
             >
               <div>
-                <p className="text-xs font-bold text-zinc-950">{dir.name}</p>
-                <p className="text-[11px] text-slate-600 mt-0.5">{dir.description}</p>
+                <p className="text-xs font-bold text-zinc-950 dark:text-zinc-50">{dir.name}</p>
+                <p className="text-[11px] text-slate-600 dark:text-zinc-400 mt-0.5">{dir.description}</p>
               </div>
-              <ExternalLink className="w-3.5 h-3.5 text-teal-700 shrink-0 mt-0.5" />
+              <ExternalLink className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
             </a>
           ))}
         </div>
@@ -1320,7 +1320,7 @@ export default function OpportunitiesPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-slate-500">
+        <div className="p-8 text-sm text-slate-500 dark:text-zinc-400">
           Loading opportunities...
         </div>
       }
