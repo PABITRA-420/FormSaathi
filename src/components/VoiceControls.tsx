@@ -67,6 +67,7 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const abortedRef = useRef(false);
   const lastHandledEndTickRef = useRef(speechEndTick);
 
@@ -143,15 +144,23 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
         if (abortedRef.current) return;
 
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setHandsFree(false);
           setErrorMsg(t(UI_TEXT.voice.errDenied, lang));
+          inputRef.current?.focus();
         } else if (event.error === "no-speech") {
           setErrorMsg(t(UI_TEXT.voice.errNoSpeech, lang));
+          inputRef.current?.focus();
         } else if (event.error === "network") {
+          setHandsFree(false);
           setErrorMsg(t(UI_TEXT.voice.errNetwork, lang));
+          inputRef.current?.focus();
         } else if (event.error === "audio-capture") {
+          setHandsFree(false);
           setErrorMsg(t(UI_TEXT.voice.errNoAudio, lang));
+          inputRef.current?.focus();
         } else if (event.error !== "aborted") {
           setErrorMsg(t(UI_TEXT.voice.errUnclear, lang));
+          inputRef.current?.focus();
         }
       };
 
@@ -167,9 +176,10 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
       setStatus("idle");
       setInterimTranscript("");
       setErrorMsg(t(UI_TEXT.voice.errStart, lang));
+      inputRef.current?.focus();
       showToast(t(UI_TEXT.voice.errStart, lang), undefined, "warning");
     }
-  }, [lang, showToast, stopVoice, submitTranscript]);
+  }, [lang, setHandsFree, showToast, stopVoice, submitTranscript]);
 
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop();
@@ -238,10 +248,21 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800"
+          className="flex items-start justify-between gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800"
         >
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-          <span>{errorMsg}</span>
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <span>{errorMsg}</span>
+          </div>
+          {speechSupported && (
+            <button
+              type="button"
+              onClick={startListening}
+              className="rounded-lg bg-white border border-rose-200 px-2 py-0.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 shrink-0 cursor-pointer"
+            >
+              {t(UI_TEXT.voice.retryMic, lang)}
+            </button>
+          )}
         </div>
       )}
 
@@ -429,6 +450,7 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
         </button>
 
         <input
+          ref={inputRef}
           type="text"
           value={textInput}
           onChange={(e) => setTextInput(e.target.value)}

@@ -221,9 +221,30 @@ export const UI_TEXT = {
       bn: "কোনো কথা শোনা যায়নি। মাইকে ট্যাপ করে স্পষ্ট বলুন অথবা নিচে টাইপ করুন।",
     },
     errNetwork: {
-      en: "Speech service needs an active internet connection. Please check your network or type below.",
-      hi: "वॉइस सेवा के लिए इंटरनेट कनेक्शन आवश्यक है। नेटवर्क जांचें या नीचे टाइप करें।",
-      bn: "ভয়েস পরিষেবার জন্য ইন্টারনেট সংযোগ প্রয়োজন। নেটওয়ার্ক যাচাই করুন বা নিচে টাইপ করুন।",
+      en: "Browser speech service was blocked or unreachable (common in Brave, privacy mode, or offline). Switched focus to text input — RAG chat and spoken answers still work!",
+      hi: "ब्राउज़र की वॉइस सेवा अवरुद्ध या अनुपलब्ध है (Brave या ऑफ़लाइन में आम है)। नीचे टाइप करें — RAG चैट और बोलकर उत्तर पूरी तरह काम करते हैं!",
+      bn: "ব্রাউজারের ভয়েস পরিষেবা সংযোগ পাচ্ছে না (Brave বা অফলাইনে এটি সাধারণ)। নিচে টাইপ করুন — RAG চ্যাট ও ভয়েস উত্তর পুরোপুরি কাজ করবে!",
+    },
+    retryMic: { en: "Retry Mic", hi: "माइक पुनः प्रयास", bn: "আবার চেষ্টা" },
+    sourcesHeading: {
+      en: "Grounded Sources",
+      hi: "सत्यापित स्रोत",
+      bn: "যাচাইকৃত উৎস",
+    },
+    searchingKb: {
+      en: "Searching verified scholarships & guides...",
+      hi: "सत्यापित छात्रवृत्तियाँ और गाइड खोज रहा हूँ...",
+      bn: "যাচাইকৃত বৃত্তি ও গাইড খুঁজছি...",
+    },
+    ragGroundedBadge: {
+      en: "RAG Grounded",
+      hi: "RAG आधारित",
+      bn: "RAG ভিত্তিক",
+    },
+    ragAiBadge: {
+      en: "RAG + AI",
+      hi: "RAG + AI",
+      bn: "RAG + AI",
     },
     errNoAudio: {
       en: "No microphone detected on this device. Please connect a mic or type below.",

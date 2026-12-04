@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Sparkles,
   ArrowUpRight,
+  BookOpen,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { SCHOLARSHIPS } from "@/lib/scholarships";
@@ -32,6 +33,7 @@ export function AssistantWidget({ fullHeight = false }: AssistantWidgetProps) {
     stopVoice,
     isSpeaking,
     speakingMessageId,
+    isAssistantTyping,
     setSelectedScholarship,
     lang,
   } = useApp();
@@ -52,7 +54,7 @@ export function AssistantWidget({ fullHeight = false }: AssistantWidgetProps) {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, isAssistantTyping]);
 
   return (
     <section
@@ -119,6 +121,60 @@ export function AssistantWidget({ fullHeight = false }: AssistantWidgetProps) {
               }`}
             >
               <p>{msg.text}</p>
+
+              {/* Grounded RAG Source Citations */}
+              {msg.citations && msg.citations.length > 0 && (
+                <div className="mt-2 pt-2 border-t border-indigo-50 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+                      <BookOpen className="w-3 h-3" />
+                      {t(UI_TEXT.voice.sourcesHeading, lang)}
+                    </span>
+                    {msg.retrievalMode && (
+                      <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[9px] font-bold">
+                        {msg.retrievalMode === "rag-llm"
+                          ? t(UI_TEXT.voice.ragAiBadge, lang)
+                          : t(UI_TEXT.voice.ragGroundedBadge, lang)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {msg.citations.map((cit) =>
+                      cit.url && cit.url.startsWith("http") ? (
+                        <a
+                          key={cit.id}
+                          href={cit.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={cit.snippet}
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-indigo-900 max-w-full"
+                        >
+                          <span className="truncate max-w-[170px]">{cit.title}</span>
+                          <ArrowUpRight className="w-2.5 h-2.5 shrink-0 text-indigo-500" />
+                        </a>
+                      ) : cit.url ? (
+                        <Link
+                          key={cit.id}
+                          href={cit.url}
+                          title={cit.snippet}
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-indigo-900 max-w-full"
+                        >
+                          <span className="truncate max-w-[170px]">{cit.title}</span>
+                          <ArrowUpRight className="w-2.5 h-2.5 shrink-0 text-indigo-500" />
+                        </Link>
+                      ) : (
+                        <span
+                          key={cit.id}
+                          title={cit.snippet}
+                          className="inline-flex items-center gap-1 rounded-lg bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-900"
+                        >
+                          <span className="truncate max-w-[170px]">{cit.title}</span>
+                        </span>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Repeat Spoken Response & Copy Controls */}
               {msg.role === "assistant" && (
@@ -277,6 +333,19 @@ export function AssistantWidget({ fullHeight = false }: AssistantWidgetProps) {
             )}
           </div>
         ))}
+
+        {isAssistantTyping && (
+          <div className="flex items-start">
+            <div className="rounded-2xl rounded-bl-sm bg-white border border-indigo-100 px-3.5 py-2.5 text-xs text-indigo-800 shadow-sm flex items-center gap-2">
+              <span className="flex gap-1" aria-hidden="true">
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" />
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce [animation-delay:0.15s]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce [animation-delay:0.3s]" />
+              </span>
+              <span className="font-medium">{t(UI_TEXT.voice.searchingKb, lang)}</span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Voice & Text Input Footer */}
