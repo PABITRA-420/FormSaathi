@@ -15,6 +15,7 @@ import {
 } from "@/types";
 import {
   buildMatchedScholarshipsList,
+  buildOfficialScholarshipsList,
   generateAssistantReply,
   getNextMissingQuestion,
   isAffirmativeReply,
@@ -22,6 +23,7 @@ import {
   speakText,
   stopSpeaking,
 } from "@/lib/voiceEngine";
+import { t, UI_TEXT } from "@/lib/i18n";
 import { SCHOLARSHIPS } from "@/lib/scholarships";
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -66,8 +68,14 @@ interface AppState {
   clearMessages: () => void;
   autoSpeak: boolean;
   setAutoSpeak: (val: boolean) => void;
+  speechRate: 0.85 | 1 | 1.15;
+  setSpeechRate: (rate: 0.85 | 1 | 1.15) => void;
+  handsFree: boolean;
+  setHandsFree: (val: boolean) => void;
   isSpeaking: boolean;
-  speakMessage: (text: string, msgLang?: Language) => void;
+  speakingMessageId: string | null;
+  speechEndTick: number;
+  speakMessage: (text: string, msgLang?: Language, messageId?: string) => void;
   stopVoice: () => void;
   resetProfile: () => void;
   resetChecklist: () => void;
@@ -145,6 +153,7 @@ function getInitialGreeting(lang: Language): VoiceMessage {
 
 const AppContext = createContext<AppState | null>(null);
 const STORAGE_KEY = "formsaathi_state_v1";
+const CHAT_SESSION_KEY = "formsaathi_chat_v1";
 
 let uidCounter = 0;
 function nextUid(prefix: string): string {
@@ -168,7 +177,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [messages, setMessages] = useState<VoiceMessage[]>([getInitialGreeting("en")]);
   const [pendingUpdatesMap, setPendingUpdatesMap] = useState<Record<string, Partial<StudentProfile>>>({});
   const [autoSpeak, setAutoSpeak] = useState<boolean>(true);
+  const [speechRate, setSpeechRate] = useState<0.85 | 1 | 1.15>(1);
+  const [handsFree, setHandsFree] = useState<boolean>(false);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
+  const [speechEndTick, setSpeechEndTick] = useState<number>(0);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [selectedScholarship, setSelectedScholarship] = useState<Scholarship | null>(null);
   const [user, setUser] = useState<AuthUserSummary | null>(null);
@@ -205,8 +218,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (parsed.savedScholarships) setSavedScholarships(parsed.savedScholarships);
         if (parsed.applicationTracking) setApplicationTracking(parsed.applicationTracking);
         if (typeof parsed.autoSpeak === "boolean") setAutoSpeak(parsed.autoSpeak);
+        if (parsed.speechRate === 0.85 || parsed.speechRate === 1 || parsed.speechRate === 1.15) {
+          setSpeechRate(parsed.speechRate);
+        }
         if (Array.isArray(parsed.activities) && parsed.activities.length > 0) {
           setActivities(parsed.activities);
+        }
+        const chatRaw = window.sessionStorage.getItem(CHAT_SESSION_KEY);
+        if (chatRaw) {
+          const parsedChat = JSON.parse(chatRaw);
+          if (Array.isArray(parsedChat) && parsedChat.length > 0) {
+            setMessages(parsedChat);
+          }
         }
       } catch {
         // Ignore corrupt storage
@@ -214,6 +237,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }, 0);
     return () => clearTimeout(timer);
   }, []);
+
+  // Keep document lang synchronized with active language
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  // Persist session chat messages across page navigation/reloads
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        CHAT_SESSION_KEY,
+        JSON.stringify(messages.slice(-30))
+      );
+    } catch {
+      // Ignore session storage errors
+    }
+  }, [messages]);
 
   // Persist to localStorage
   useEffect(() => {
@@ -228,13 +268,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           savedScholarships,
           applicationTracking,
           autoSpeak,
+          speechRate,
           activities: activities.slice(0, 12),
         })
       );
     } catch {
       // Ignore storage quota errors
     }
-  }, [lang, plan, profile, checkedDocs, savedScholarships, applicationTracking, autoSpeak, activities]);
+  }, [lang, plan, profile, checkedDocs, savedScholarships, applicationTracking, autoSpeak, speechRate, activities]);
 
   // Sync with Supabase Auth & Database when configured
   useEffect(() => {
@@ -511,14 +552,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     showToast("Signed out", "You are now in GUEST demo mode.", "info");
   };
 
-  const speakMessage = (text: string, msgLang?: Language) => {
-    const started = speakText(text, msgLang || lang, () => setIsSpeaking(false));
-    if (started) setIsSpeaking(true);
+  const speakMessage = (text: string, msgLang?: Language, messageId?: string) => {
+    setSpeakingMessageId(messageId || null);
+    const started = speakText(
+      text,
+      msgLang || lang,
+      () => {
+        setIsSpeaking(false);
+        setSpeakingMessageId(null);
+        setSpeechEndTick((n) => n + 1);
+      },
+      { rate: speechRate }
+    );
+    if (started) {
+      setIsSpeaking(true);
+    } else {
+      setSpeakingMessageId(null);
+    }
   };
 
   const stopVoice = () => {
     stopSpeaking();
     setIsSpeaking(false);
+    setSpeakingMessageId(null);
   };
 
   const resetProfile = () => {
@@ -553,20 +609,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+    const { reply, detectedUpdates, command } = generateAssistantReply(
+      trimmed,
+      profile,
+      lang,
+      Boolean(user),
+      { expectedField: lastAssistant?.expectedField }
+    );
+
+    const activeReplyLang = command?.type === "set_lang" ? command.lang : lang;
+    if (command?.type === "set_lang" && command.lang !== lang) {
+      setLangState(command.lang);
+      const langName =
+        command.lang === "hi"
+          ? "हिन्दी (Hindi)"
+          : command.lang === "bn"
+          ? "বাংলা (Bengali)"
+          : "English";
+      showToast(`Language switched to ${langName}`, undefined, "success");
+    }
+
     const userMsg: VoiceMessage = {
       id: nextUid("user"),
       role: "user",
-      lang,
+      lang: activeReplyLang,
       text: trimmed,
       timestamp: formatNowTime(),
     };
 
-    const { reply, detectedUpdates } = generateAssistantReply(
-      trimmed,
-      profile,
-      lang,
-      Boolean(user)
-    );
     const assistantId = nextUid("asst");
     const assistantMsg: VoiceMessage = {
       ...reply,
@@ -581,7 +652,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setMessages((prev) => [...prev, userMsg, assistantMsg]);
 
     if (autoSpeak) {
-      speakMessage(assistantMsg.text, lang);
+      speakMessage(assistantMsg.text, activeReplyLang, assistantId);
     }
   };
 
@@ -597,7 +668,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     if (accept && updates) {
       const mergedProfile = { ...profile, ...updates };
-      setProfile(mergedProfile);
+      updateProfile(updates);
       logActivity(
         {
           en: "Confirmed profile details via Voice Assistant",
@@ -608,31 +679,44 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       );
       showToast("Profile updated", "Your confirmed details were saved.", "success");
 
-      // Ask the next missing question one at a time, or show matched demo scholarships!
+      // Ask the next missing question one at a time, or show matched scholarships respecting Guest vs Signed-In!
       const nextQ = getNextMissingQuestion(mergedProfile, lang);
-      const matchedList = !nextQ ? buildMatchedScholarshipsList(mergedProfile, lang) : undefined;
+      const signedIn = Boolean(user);
+      const matchedList = !nextQ
+        ? signedIn
+          ? buildOfficialScholarshipsList(mergedProfile, lang)
+          : buildMatchedScholarshipsList(mergedProfile, lang)
+        : undefined;
       const followUpText = nextQ
         ? nextQ.question
+        : signedIn
+        ? lang === "hi"
+          ? `बहुत बढ़िया! आपकी मुख्य जानकारी सहेज ली गई है। आपकी प्रोफ़ाइल से ${matchedList?.length ?? 0} आधिकारिक छात्रवृत्तियाँ मेल खाती हैं:`
+          : lang === "bn"
+          ? `দারুণ! আপনার মূল তথ্য সংরক্ষণ করা হয়েছে। আপনার প্রোফাইলের সাথে ${matchedList?.length ?? 0}টি অফিসিয়াল বৃত্তি মিলেছে:`
+          : `Saved! Your eligibility profile is complete. Based on your details, ${matchedList?.length ?? 0} official scholarships may match:`
         : lang === "hi"
         ? `बहुत बढ़िया! आपकी मुख्य जानकारी पूरी हो गई है। आपकी प्रोफ़ाइल से ${matchedList?.length ?? 0} डेमो छात्रवृत्तियाँ मेल खाती हैं:`
         : lang === "bn"
         ? `দারুণ! আপনার মূল তথ্য সম্পন্ন হয়েছে। আপনার প্রোফাইলের সাথে ${matchedList?.length ?? 0}টি ডেমো বৃত্তি মিলেছে:`
         : `Saved! Your eligibility profile is complete. Based on your details, ${matchedList?.length ?? 0} demonstration scholarships may match:`;
 
+      const followUpId = nextUid("asst");
       const followUpMsg: VoiceMessage = {
-        id: `asst-${Date.now()}`,
+        id: followUpId,
         role: "assistant",
         lang,
+        expectedField: nextQ?.field,
         text: followUpText,
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        timestamp: formatNowTime(),
         matchedScholarships: matchedList,
         actions: nextQ
           ? nextQ.quickReplies.slice(0, 4).map((q) => ({ label: q, promptText: q }))
-          : [{ label: "Browse All Scholarships", href: "/scholarships" }],
+          : [{ label: t(UI_TEXT.voice.browseScholarships, lang), href: "/scholarships" }],
       };
 
       setMessages((prev) => [...prev, followUpMsg]);
-      if (autoSpeak) speakMessage(followUpMsg.text, lang);
+      if (autoSpeak) speakMessage(followUpMsg.text, lang, followUpId);
     } else {
       const retryText =
         lang === "hi"
@@ -641,21 +725,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ? "কোনো সমস্যা নেই! অনুগ্রহ করে সঠিক তথ্য বলুন বা লিখুন (যেমন: আমি B.Sc দ্বিতীয় বর্ষে পড়ি)।"
           : "No problem! Please speak or type the corrected detail so I don't save anything wrong.";
 
+      const retryId = nextUid("asst");
       const retryMsg: VoiceMessage = {
-        id: `asst-${Date.now()}`,
+        id: retryId,
         role: "assistant",
         lang,
         text: retryText,
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        timestamp: formatNowTime(),
       };
       setMessages((prev) => [...prev, retryMsg]);
-      if (autoSpeak) speakMessage(retryMsg.text, lang);
+      if (autoSpeak) speakMessage(retryMsg.text, lang, retryId);
     }
   };
 
   const clearMessages = () => {
-    setMessages([getInitialGreeting(lang)]);
+    stopVoice();
+    const initial = [getInitialGreeting(lang)];
+    setMessages(initial);
     setPendingUpdatesMap({});
+    try {
+      window.sessionStorage.removeItem(CHAT_SESSION_KEY);
+    } catch {
+      // Ignore session storage errors
+    }
   };
 
   // Compute progress metrics
@@ -709,7 +801,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         clearMessages,
         autoSpeak,
         setAutoSpeak,
+        speechRate,
+        setSpeechRate,
+        handsFree,
+        setHandsFree,
         isSpeaking,
+        speakingMessageId,
+        speechEndTick,
         speakMessage,
         stopVoice,
         resetProfile,
