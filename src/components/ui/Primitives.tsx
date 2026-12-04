@@ -1,18 +1,19 @@
 "use client";
 
-import React from "react";
-import { motion } from "motion/react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, ChevronDown } from "lucide-react";
 
 export const SPRING_SNAPPY = {
   type: "spring" as const,
-  stiffness: 420,
+  stiffness: 460,
   damping: 32,
-  mass: 0.8,
+  mass: 0.75,
 };
 
 export const SPRING_GENTLE = {
   type: "spring" as const,
-  stiffness: 260,
+  stiffness: 280,
   damping: 26,
 };
 
@@ -36,11 +37,13 @@ export function SurfaceCard({
       transition={{ ...SPRING_GENTLE, delay }}
       whileHover={
         interactive
-          ? { y: -2, transition: { duration: 0.16, ease: "easeOut" } }
+          ? { y: -2, transition: { type: "spring", stiffness: 420, damping: 28 } }
           : undefined
       }
-      className={`rounded-2xl bg-white border border-stone-200/90 shadow-[0_1px_2px_rgba(20,20,19,0.04),0_6px_20px_-8px_rgba(20,20,19,0.06)] ${
-        interactive ? "transition-shadow hover:shadow-[0_4px_14px_rgba(20,20,19,0.07),0_12px_28px_-10px_rgba(15,118,110,0.12)] hover:border-stone-300" : ""
+      className={`rounded-2xl bg-white dark:bg-[#131316] border border-stone-200/90 dark:border-zinc-800 shadow-[0_1px_2px_rgba(20,20,19,0.04),0_6px_20px_-8px_rgba(20,20,19,0.06)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-10px_rgba(0,0,0,0.5)] ${
+        interactive
+          ? "transition-[border-color,box-shadow] hover:border-teal-600/35 dark:hover:border-teal-500/40 hover:shadow-[0_4px_14px_rgba(20,20,19,0.07),0_12px_28px_-10px_rgba(15,118,110,0.14)]"
+          : ""
       } ${className}`}
     >
       {children}
@@ -72,7 +75,7 @@ export function SlidingTabs<T extends string>({
   return (
     <div
       role="tablist"
-      className={`inline-flex flex-wrap items-center gap-1 rounded-xl bg-stone-100/90 border border-stone-200/80 p-1 ${className}`}
+      className={`inline-flex flex-wrap items-center gap-1 rounded-xl bg-stone-100/90 dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 p-1 ${className}`}
     >
       {items.map((item) => {
         const active = item.key === value;
@@ -84,14 +87,16 @@ export function SlidingTabs<T extends string>({
             aria-selected={active}
             onClick={() => onChange(item.key)}
             className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              active ? "text-white" : "text-stone-600 hover:text-stone-900"
+              active
+                ? "text-white dark:text-zinc-950"
+                : "text-stone-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
             }`}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
                 transition={SPRING_SNAPPY}
-                className="absolute inset-0 rounded-lg bg-zinc-900 shadow-xs"
+                className="absolute inset-0 rounded-lg bg-zinc-900 dark:bg-zinc-100 shadow-xs"
               />
             )}
             <span className="relative z-10 flex items-center gap-1.5">
@@ -100,8 +105,8 @@ export function SlidingTabs<T extends string>({
                 <span
                   className={`tabular-nums text-[10px] px-1.5 py-0.2 rounded-full ${
                     active
-                      ? "bg-white/15 text-zinc-100"
-                      : "bg-stone-200/80 text-stone-700"
+                      ? "bg-white/15 text-zinc-100 dark:bg-zinc-900/15 dark:text-zinc-900"
+                      : "bg-stone-200/80 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300"
                   }`}
                 >
                   {item.count}
@@ -118,7 +123,7 @@ export function SlidingTabs<T extends string>({
 export function AnimatedProgressBar({
   percent,
   className = "",
-  barClassName = "bg-teal-600",
+  barClassName = "bg-teal-600 dark:bg-teal-500",
 }: {
   percent: number;
   className?: string;
@@ -127,7 +132,7 @@ export function AnimatedProgressBar({
   const clamped = Math.max(0, Math.min(100, percent));
   return (
     <div
-      className={`w-full h-2 rounded-full bg-stone-100 overflow-hidden border border-stone-200/60 ${className}`}
+      className={`w-full h-2 rounded-full bg-stone-100 dark:bg-zinc-800 overflow-hidden border border-stone-200/60 dark:border-zinc-700/60 ${className}`}
     >
       <motion.div
         initial={{ width: 0 }}
@@ -139,8 +144,22 @@ export function AnimatedProgressBar({
   );
 }
 
-export function TapButton({
+export type ButtonVariant = "primary" | "secondary" | "accent" | "ghost";
+
+const BUTTON_VARIANT_CLS: Record<ButtonVariant, string> = {
+  primary:
+    "bg-zinc-900 hover:bg-teal-800 text-white dark:bg-zinc-100 dark:hover:bg-teal-400 dark:text-zinc-950 shadow-2xs border border-transparent",
+  accent:
+    "bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-600 dark:hover:bg-teal-500 shadow-2xs border border-transparent",
+  secondary:
+    "bg-white hover:bg-stone-100 text-zinc-900 border border-stone-200 hover:border-stone-300 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700/80 shadow-2xs",
+  ghost:
+    "bg-transparent hover:bg-stone-100 text-zinc-700 hover:text-zinc-950 dark:hover:bg-zinc-800/80 dark:text-zinc-300 dark:hover:text-white border border-transparent",
+};
+
+export function ActionButton({
   children,
+  variant = "primary",
   className = "",
   onClick,
   type = "button",
@@ -149,6 +168,7 @@ export function TapButton({
   title,
 }: {
   children: React.ReactNode;
+  variant?: ButtonVariant;
   className?: string;
   onClick?: () => void;
   type?: "button" | "submit" | "reset";
@@ -163,12 +183,172 @@ export function TapButton({
       onClick={onClick}
       aria-label={ariaLabel}
       title={title}
-      whileTap={disabled ? undefined : { scale: 0.97 }}
+      whileTap={disabled ? undefined : { scale: 0.96, y: 0 }}
       whileHover={disabled ? undefined : { y: -1 }}
-      transition={{ duration: 0.14 }}
-      className={className}
+      transition={SPRING_SNAPPY}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${BUTTON_VARIANT_CLS[variant]} ${className}`}
     >
       {children}
     </motion.button>
+  );
+}
+
+export const TapButton = ActionButton;
+
+export interface SelectOption<T extends string = string> {
+  value: T;
+  label: string;
+  icon?: React.ReactNode;
+}
+
+interface SelectMenuProps<T extends string = string> {
+  value: T;
+  onChange: (next: T) => void;
+  options: Array<SelectOption<T>>;
+  ariaLabel: string;
+  icon?: React.ReactNode;
+  size?: "xs" | "sm" | "md";
+  placement?: "bottom" | "top";
+  align?: "left" | "right";
+  className?: string;
+  buttonClassName?: string;
+  fullWidth?: boolean;
+}
+
+export function SelectMenu<T extends string = string>({
+  value,
+  onChange,
+  options,
+  ariaLabel,
+  icon,
+  size = "sm",
+  placement = "bottom",
+  align = "left",
+  className = "",
+  buttonClassName = "",
+  fullWidth = false,
+}: SelectMenuProps<T>) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const listboxId = useId();
+
+  const selected = options.find((o) => o.value === value) || options[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [open]);
+
+  const sizeCls =
+    size === "xs"
+      ? "px-2.5 py-1 text-[11px] rounded-lg"
+      : size === "md"
+      ? "px-3 py-2 text-xs sm:text-sm rounded-xl"
+      : "px-3 py-1.5 text-xs rounded-xl";
+
+  return (
+    <div
+      ref={containerRef}
+      className={`relative ${fullWidth ? "w-full" : "inline-block"} ${className}`}
+    >
+      <motion.button
+        whileTap={{ scale: 0.98 }}
+        type="button"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        onClick={() => setOpen((o) => !o)}
+        className={`inline-flex items-center justify-between gap-2 bg-white dark:bg-zinc-900 border ${
+          open
+            ? "border-teal-600 ring-2 ring-teal-600/15 dark:border-teal-500"
+            : "border-stone-200 dark:border-zinc-700/80 hover:border-stone-300 dark:hover:border-zinc-600"
+        } text-zinc-900 dark:text-zinc-100 font-semibold shadow-2xs transition-colors cursor-pointer ${
+          fullWidth ? "w-full" : ""
+        } ${sizeCls} ${buttonClassName}`}
+      >
+        <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+          {icon || selected?.icon}
+          <span className="truncate">{selected?.label ?? value}</span>
+        </span>
+        <motion.span
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.18 }}
+          className="shrink-0 text-stone-400 dark:text-zinc-500"
+        >
+          <ChevronDown className="w-3.5 h-3.5" />
+        </motion.span>
+      </motion.button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            id={listboxId}
+            role="listbox"
+            aria-label={ariaLabel}
+            initial={{
+              opacity: 0,
+              y: placement === "top" ? 6 : -6,
+              scale: 0.97,
+            }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{
+              opacity: 0,
+              y: placement === "top" ? 6 : -6,
+              scale: 0.97,
+            }}
+            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className={`absolute ${
+              placement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"
+            } ${
+              align === "right" ? "right-0" : "left-0"
+            } min-w-[160px] ${
+              fullWidth ? "w-full" : ""
+            } max-h-64 overflow-y-auto rounded-xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-stone-200 dark:border-zinc-700 shadow-xl shadow-zinc-950/15 dark:shadow-black/50 p-1 z-50 space-y-0.5`}
+          >
+            {options.map((opt) => {
+              const isSelected = opt.value === value;
+              return (
+                <li key={opt.value} role="option" aria-selected={isSelected}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChange(opt.value);
+                      setOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-medium transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-300 font-semibold"
+                        : "text-zinc-700 dark:text-zinc-200 hover:bg-stone-100 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2 min-w-0 truncate">
+                      {opt.icon}
+                      <span className="truncate">{opt.label}</span>
+                    </span>
+                    {isSelected && (
+                      <Check className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

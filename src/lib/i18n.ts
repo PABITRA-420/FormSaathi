@@ -59,9 +59,9 @@ export const UI_TEXT = {
   },
   hero: {
     badge: {
-      en: "Voice-First Scholarship Companion • Demo MVP",
-      hi: "वॉइस-फर्स्ट छात्रवृत्ति साथी • डेमो MVP",
-      bn: "ভয়েস-ফার্স্ট বৃত্তি সাথী • ডেমো MVP",
+      en: "Voice & Portal Guidance • 3 Languages",
+      hi: "आवाज़ और पोर्टल मार्गदर्शन • 3 भाषाएँ",
+      bn: "ভয়েস ও পোর্টাল সহায়তা • ৩ ভাষা",
     },
     title: {
       en: "Hello, Future Scholar!",
@@ -284,8 +284,41 @@ export const UI_TEXT = {
     ctxIncome: { en: "Income", hi: "आय", bn: "আয়" },
     ctxState: { en: "State", hi: "राज्य", bn: "রাজ্য" },
     ctxCategory: { en: "Category", hi: "श्रेणी", bn: "ক্যাটাগরি" },
+    chatLauncherTitle: {
+      en: "FormSaathi Guide",
+      hi: "FormSaathi मार्गदर्शक",
+      bn: "FormSaathi সহায়ক",
+    },
+    chatLauncherSub: {
+      en: "Ask by voice or text",
+      hi: "बोलकर या लिखकर पूछें",
+      bn: "বলে বা লিখে জিজ্ঞাসা করুন",
+    },
+    minimizeChat: {
+      en: "Minimize chat",
+      hi: "चैट छोटा करें",
+      bn: "চ্যাট মিনিমাইজ করুন",
+    },
+    expandChat: {
+      en: "Expand chat window",
+      hi: "चैट विंडो बड़ा करें",
+      bn: "চ্যাট উইন্ডো বড় করুন",
+    },
+    shrinkChat: {
+      en: "Compact chat window",
+      hi: "चैट विंडो सामान्य करें",
+      bn: "চ্যাট উইন্ডো সাধারণ করুন",
+    },
   },
   shell: {
+    selectTheme: {
+      en: "Select color theme",
+      hi: "थीम चुनें",
+      bn: "থিম নির্বাচন করুন",
+    },
+    themeSystem: { en: "System", hi: "सिस्टम", bn: "সিস্টেম" },
+    themeLight: { en: "Light", hi: "लाइट", bn: "লাইট" },
+    themeDark: { en: "Dark", hi: "डार्क", bn: "ডার্ক" },
     progress: { en: "Progress", hi: "प्रगति", bn: "অগ্রগতি" },
     signIn: { en: "Sign In", hi: "साइन इन", bn: "সাইন ইন" },
     signOut: { en: "Sign Out", hi: "साइन आउट", bn: "সাইন আউট" },
@@ -329,9 +362,9 @@ export const UI_TEXT = {
     importToAccount: { en: "Import to Account", hi: "खाते में इम्पोर्ट करें", bn: "অ্যাকাউন্টে ইমপোর্ট করুন" },
     dismiss: { en: "Dismiss", hi: "हटाएं", bn: "বাদ দিন" },
     privacyDemo: {
-      en: "Privacy-First • Demo MVP",
-      hi: "गोपनीयता सर्वोपरि • डेमो MVP",
-      bn: "গোপনীয়তা প্রথম • ডেমো MVP",
+      en: "Privacy-First • Guided",
+      hi: "गोपनीयता सर्वोपरि • सुरक्षित",
+      bn: "গোপনীয়তা প্রথম • সুরক্ষিত",
     },
   },
   eligibility: {
