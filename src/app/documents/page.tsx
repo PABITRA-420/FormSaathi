@@ -6,7 +6,7 @@ import { CheckCircle2, Circle, FileText, ShieldCheck, RotateCcw } from "lucide-r
 import { useApp } from "@/context/AppContext";
 import { SCHOLARSHIPS } from "@/lib/scholarships";
 import { ProDocOptimizer } from "@/components/ProDocOptimizer";
-import { t, UI_TEXT } from "@/lib/i18n";
+import { t, tf, UI_TEXT } from "@/lib/i18n";
 
 export default function DocumentsPage() {
   const {
@@ -41,7 +41,7 @@ export default function DocumentsPage() {
         },
         "/documents"
       );
-      showToast("Document marked ready", label, "success");
+      showToast(t(UI_TEXT.documents.toastMarkedReady, lang), label, "success");
     }
   };
 
@@ -53,11 +53,11 @@ export default function DocumentsPage() {
             {t(UI_TEXT.nav.documents, lang)}
           </h1>
           <p className="text-sm text-slate-600">
-            Track the documents you have ready before visiting any official portal.
+            {t(UI_TEXT.documents.subtitle, lang)}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <div className="rounded-2xl bg-white border border-indigo-100 px-4 py-2 text-xs font-bold text-indigo-950 shadow-xs">
-              Overall Readiness:{" "}
+              {t(UI_TEXT.documents.overallReadiness, lang)}{" "}
               <span className="text-indigo-600 text-sm">{docProgress}%</span>
             </div>
             <button
@@ -66,7 +66,7 @@ export default function DocumentsPage() {
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-indigo-100 text-xs font-semibold text-slate-700 transition"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Reset Checklist
+              {t(UI_TEXT.documents.resetChecklist, lang)}
             </button>
           </div>
         </div>
@@ -86,8 +86,7 @@ export default function DocumentsPage() {
       <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-900 flex items-start gap-2.5">
         <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
         <p>
-          Never upload Aadhaar numbers, bank passwords, or sensitive files here. Use
-          this checklist simply to stay organized.
+          {t(UI_TEXT.documents.privacyNotice, lang)}
         </p>
       </div>
 
@@ -97,7 +96,7 @@ export default function DocumentsPage() {
           htmlFor="doc-scholarship-select"
           className="block text-xs font-bold text-indigo-950"
         >
-          Select Demonstration Scholarship
+          {t(UI_TEXT.documents.selectScholarship, lang)}
         </label>
         <select
           id="doc-scholarship-select"
@@ -116,7 +115,7 @@ export default function DocumentsPage() {
         <div className="pt-2">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
             <span>
-              {completedCount} of {totalCount} documents ready
+              {tf(UI_TEXT.documents.docsReadyOfTotal, lang, { completed: completedCount, total: totalCount })}
             </span>
             <span className="text-indigo-700 font-bold">{pct}%</span>
           </div>
@@ -166,7 +165,7 @@ export default function DocumentsPage() {
                         : "bg-slate-100 text-slate-600"
                     }`}
                   >
-                    {doc.required ? "Required" : "Recommended"}
+                    {doc.required ? t(UI_TEXT.documents.required, lang) : t(UI_TEXT.documents.recommended, lang)}
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 mt-1 flex items-start gap-1.5">

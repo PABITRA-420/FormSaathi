@@ -13,6 +13,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { t, tf, UI_TEXT } from "@/lib/i18n";
 
 interface PortalPreset {
   id: string;
@@ -54,7 +55,7 @@ const PORTAL_PRESETS: PortalPreset[] = [
 ];
 
 export function ProDocOptimizer() {
-  const { isPro, showToast } = useApp();
+  const { lang, isPro, showToast } = useApp();
   const [presetId, setPresetId] = useState<string>(PORTAL_PRESETS[0].id);
   const [fileInfo, setFileInfo] = useState<{
     name: string;
@@ -164,14 +165,14 @@ export function ProDocOptimizer() {
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 mb-1">
             <Crown className="w-3 h-3" />
-            Pro Feature • 100% Browser-Only
+            {t(UI_TEXT.documents.optimizer.badge, lang)}
           </div>
           <h2 className="text-lg font-extrabold text-indigo-950 flex items-center gap-2">
             <FileCheck className="w-5 h-5 text-indigo-600" />
-            Portal Document Size &amp; Photo Optimizer
+            {t(UI_TEXT.documents.optimizer.title, lang)}
           </h2>
           <p className="text-xs text-slate-600 mt-0.5">
-            Check file KB limits locally. Pro members can auto-compress photos &amp; scans to exact portal specs without uploading to any server.
+            {t(UI_TEXT.documents.optimizer.desc, lang)}
           </p>
         </div>
       </div>
@@ -179,7 +180,7 @@ export function ProDocOptimizer() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="block text-xs font-bold text-indigo-950 mb-1">
-            Select Portal Preset
+            {t(UI_TEXT.documents.optimizer.selectPreset, lang)}
           </label>
           <select
             value={presetId}
@@ -199,11 +200,11 @@ export function ProDocOptimizer() {
 
         <div>
           <label className="block text-xs font-bold text-indigo-950 mb-1">
-            Check Local File (Never Uploaded)
+            {t(UI_TEXT.documents.optimizer.checkLocalFile, lang)}
           </label>
           <label className="flex items-center justify-center gap-2 w-full rounded-xl border border-dashed border-indigo-300 bg-indigo-50/30 hover:bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-800 cursor-pointer">
             <Upload className="w-3.5 h-3.5" />
-            <span>{fileInfo ? fileInfo.name : "Choose JPG, PNG, or PDF"}</span>
+            <span>{fileInfo ? fileInfo.name : t(UI_TEXT.documents.optimizer.chooseFile, lang)}</span>
             <input
               type="file"
               accept="image/*,.pdf"
@@ -227,18 +228,18 @@ export function ProDocOptimizer() {
               {isWithinLimit ? (
                 <>
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  Passes {preset.label} ({fileInfo.sizeKb} KB)
+                  {tf(UI_TEXT.documents.optimizer.passesLimit, lang, { preset: preset.label, kb: fileInfo.sizeKb })}
                 </>
               ) : (
                 <>
                   <AlertTriangle className="w-4 h-4 text-amber-600" />
-                  Too large: {fileInfo.sizeKb} KB (Portal limit: {preset.maxKb} KB)
+                  {tf(UI_TEXT.documents.optimizer.tooLarge, lang, { kb: fileInfo.sizeKb, maxKb: preset.maxKb })}
                 </>
               )}
             </p>
             {fileInfo.width && fileInfo.height && (
               <p className="text-[11px] opacity-80">
-                Dimensions: {fileInfo.width} × {fileInfo.height} px
+                {tf(UI_TEXT.documents.optimizer.dimensions, lang, { w: fileInfo.width, h: fileInfo.height })}
               </p>
             )}
           </div>
@@ -252,7 +253,9 @@ export function ProDocOptimizer() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs cursor-pointer shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                {optimizing ? "Optimizing..." : `Auto-Compress ≤ ${preset.maxKb} KB`}
+                {optimizing
+                  ? t(UI_TEXT.documents.optimizer.optimizing, lang)
+                  : tf(UI_TEXT.documents.optimizer.autoCompress, lang, { maxKb: preset.maxKb })}
               </button>
             ) : (
               <Link
@@ -260,7 +263,7 @@ export function ProDocOptimizer() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shrink-0"
               >
                 <Lock className="w-3.5 h-3.5" />
-                Unlock Auto-Compress (Pro)
+                {t(UI_TEXT.documents.optimizer.unlockPro, lang)}
               </Link>
             )
           )}
@@ -271,10 +274,10 @@ export function ProDocOptimizer() {
         <div className="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div>
             <p className="font-bold text-indigo-950">
-              Optimized Ready: {optimizedKb} KB (JPG)
+              {tf(UI_TEXT.documents.optimizer.optimizedReady, lang, { kb: optimizedKb })}
             </p>
             <p className="text-indigo-700 text-[11px]">
-              Processed 100% locally in your browser.
+              {t(UI_TEXT.documents.optimizer.processedLocally, lang)}
             </p>
           </div>
           <a
@@ -283,7 +286,7 @@ export function ProDocOptimizer() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
-            Download Optimized JPG
+            {t(UI_TEXT.documents.optimizer.downloadJpg, lang)}
           </a>
         </div>
       )}

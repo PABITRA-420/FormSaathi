@@ -1605,6 +1605,7 @@ export function isAffirmativeReply(text: string): boolean {
     "हाँ",
     "हां",
     "जी हाँ",
+    "हाँ",
     "হ্যাঁ",
   ]);
 }
