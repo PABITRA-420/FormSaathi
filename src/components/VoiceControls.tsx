@@ -3,10 +3,12 @@
 import React, {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Mic,
   MicOff,
@@ -15,7 +17,7 @@ import {
   VolumeX,
   AlertCircle,
   Square,
-  Sparkles,
+  Headphones,
   X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
@@ -24,6 +26,7 @@ import {
   SpeechRecognitionLike,
 } from "@/lib/voiceEngine";
 import { LANGUAGE_META, t, UI_TEXT } from "@/lib/i18n";
+import { SelectMenu } from "./ui/Primitives";
 
 interface VoiceControlsProps {
   compact?: boolean;
@@ -32,10 +35,13 @@ interface VoiceControlsProps {
 
 const emptySubscribe = () => () => {};
 
-const SPEED_OPTIONS: Array<{ value: 0.85 | 1 | 1.15; labelKey: "speedSlow" | "speedNormal" | "speedFast" }> = [
-  { value: 0.85, labelKey: "speedSlow" },
-  { value: 1, labelKey: "speedNormal" },
-  { value: 1.15, labelKey: "speedFast" },
+const SPEED_OPTIONS: Array<{
+  value: "0.85" | "1" | "1.15";
+  labelKey: "speedSlow" | "speedNormal" | "speedFast";
+}> = [
+  { value: "0.85", labelKey: "speedSlow" },
+  { value: "1", labelKey: "speedNormal" },
+  { value: "1.15", labelKey: "speedFast" },
 ];
 
 export function VoiceControls({ compact = false, onTranscript }: VoiceControlsProps) {
@@ -201,7 +207,7 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
     }
   }, [startListening, status, stopListening]);
 
-  // Hands-free conversational loop: re-arm mic automatically after TTS completes
+  // Hands-free conversational loop
   useEffect(() => {
     if (speechEndTick === lastHandledEndTickRef.current) return;
     lastHandledEndTickRef.current = speechEndTick;
@@ -213,7 +219,7 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
     return () => clearTimeout(timer);
   }, [autoSpeak, handsFree, speechEndTick, speechSupported, startListening, status]);
 
-  // Keyboard shortcuts: Alt+M toggles mic, Escape cancels active listening
+  // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && e.key.toLowerCase() === "m") {
@@ -236,203 +242,219 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
     setTextInput("");
   };
 
+  const speedMenuOptions = useMemo(
+    () =>
+      SPEED_OPTIONS.map((opt) => ({
+        value: opt.value,
+        label: t(UI_TEXT.voice[opt.labelKey], lang),
+      })),
+    [lang]
+  );
+
   return (
     <div className="space-y-2.5">
       {!speechSupported && (
-        <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
-          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-3 py-2 text-xs text-amber-950 dark:text-amber-200">
+          <AlertCircle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
           <span>{t(UI_TEXT.voice.errUnsupported, lang)}</span>
         </div>
       )}
 
-      {errorMsg && (
-        <div
-          role="alert"
-          className="flex items-start justify-between gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800"
-        >
-          <div className="flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-            <span>{errorMsg}</span>
-          </div>
-          {speechSupported && (
-            <button
-              type="button"
-              onClick={startListening}
-              className="rounded-lg bg-white border border-rose-200 px-2 py-0.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 shrink-0 cursor-pointer"
-            >
-              {t(UI_TEXT.voice.retryMic, lang)}
-            </button>
-          )}
-        </div>
-      )}
+      <AnimatePresence>
+        {errorMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            role="alert"
+            className="flex items-start justify-between gap-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3 py-2 text-xs text-rose-900 dark:text-rose-200"
+          >
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+              <span>{errorMsg}</span>
+            </div>
+            {speechSupported && (
+              <motion.button
+                whileTap={{ scale: 0.94 }}
+                type="button"
+                onClick={startListening}
+                className="rounded-lg bg-white dark:bg-zinc-900 border border-rose-200 dark:border-rose-800 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 shrink-0 cursor-pointer transition"
+              >
+                {t(UI_TEXT.voice.retryMic, lang)}
+              </motion.button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Live Streaming Interim Captions */}
-      {status === "listening" && interimTranscript && (
-        <div
-          aria-live="polite"
-          className="flex items-center justify-between gap-2 rounded-xl bg-indigo-50/90 border border-indigo-200 px-3 py-2 text-xs text-indigo-950"
-        >
-          <p className="truncate">
-            <span className="font-bold text-indigo-700 mr-1.5">
-              {t(UI_TEXT.voice.hearingLive, lang)}
-            </span>
-            <span className="italic">&ldquo;{interimTranscript}&rdquo;</span>
-          </p>
-          <button
-            type="button"
-            onClick={cancelListening}
-            className="inline-flex items-center gap-1 rounded-lg bg-white border border-indigo-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 shrink-0"
+      <AnimatePresence>
+        {status === "listening" && interimTranscript && (
+          <motion.div
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 4 }}
+            aria-live="polite"
+            className="flex items-center justify-between gap-2 rounded-xl bg-teal-50/90 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-3 py-2 text-xs text-teal-950 dark:text-teal-100"
           >
-            <X className="w-3 h-3" />
-            {t(UI_TEXT.voice.cancelListening, lang)}
-          </button>
-        </div>
-      )}
+            <p className="truncate">
+              <span className="font-semibold text-teal-800 dark:text-teal-300 mr-1.5">
+                {t(UI_TEXT.voice.hearingLive, lang)}
+              </span>
+              <span className="italic">&ldquo;{interimTranscript}&rdquo;</span>
+            </p>
+            <button
+              type="button"
+              onClick={cancelListening}
+              className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-zinc-900 border border-teal-200 dark:border-zinc-700 px-2 py-0.5 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-stone-50 shrink-0 cursor-pointer"
+            >
+              <X className="w-3 h-3" />
+              {t(UI_TEXT.voice.cancelListening, lang)}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Microphone + Sound Wave Row */}
-      <div className="flex items-center justify-center gap-3 py-1">
-        <div
-          className={`flex items-center gap-1 h-7 transition-opacity ${
-            status === "listening" ? "opacity-100" : "opacity-30"
-          }`}
-          aria-hidden="true"
-        >
-          {[0, 1, 2, 3].map((i) => (
-            <span
-              key={`l-${i}`}
-              className={`w-1 rounded-full bg-indigo-500 ${
-                status === "listening" ? "animate-wave-bar h-6" : "h-2.5"
+      {/* Tactile Microphone Dock & Mode Controls */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2.5">
+          <div className="relative">
+            <AnimatePresence>
+              {status === "listening" && (
+                <motion.span
+                  initial={{ scale: 0.9, opacity: 0.6 }}
+                  animate={{ scale: 1.45, opacity: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ repeat: Infinity, duration: 1.3, ease: "easeOut" }}
+                  className="absolute inset-0 rounded-full bg-rose-500/40"
+                />
+              )}
+            </AnimatePresence>
+            <motion.button
+              whileTap={{ scale: 0.91 }}
+              whileHover={{ scale: 1.05 }}
+              type="button"
+              onClick={handleToggleListening}
+              aria-label={
+                status === "listening"
+                  ? t(UI_TEXT.voice.stopMicLabel, lang)
+                  : t(UI_TEXT.voice.startMicLabel, lang)
+              }
+              className={`relative z-10 flex items-center justify-center rounded-full shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-600 cursor-pointer ${
+                compact ? "w-10 h-10" : "w-12 h-12"
+              } ${
+                status === "listening"
+                  ? "bg-rose-600 hover:bg-rose-700 text-white"
+                  : status === "processing"
+                  ? "bg-amber-600 text-white"
+                  : "bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 dark:hover:bg-teal-500 text-white"
               }`}
-              style={{ animationDelay: `${i * 0.12}s` }}
-            />
-          ))}
-        </div>
+            >
+              {status === "listening" ? (
+                <MicOff className="w-4 h-4" />
+              ) : (
+                <Mic className="w-4 h-4" />
+              )}
+            </motion.button>
+          </div>
 
-        <div className="relative">
-          {status === "listening" && (
-            <span className="absolute inset-0 rounded-full bg-violet-500/40 animate-pulse-ring" />
-          )}
-          <button
-            type="button"
-            onClick={handleToggleListening}
-            aria-label={
-              status === "listening"
-                ? t(UI_TEXT.voice.stopMicLabel, lang)
-                : t(UI_TEXT.voice.startMicLabel, lang)
-            }
-            className={`relative z-10 flex items-center justify-center rounded-full shadow-lg transition-transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-300 cursor-pointer ${
-              compact ? "w-12 h-12" : "w-14 h-14"
-            } ${
-              status === "listening"
-                ? "bg-rose-600 hover:bg-rose-700 text-white shadow-rose-500/30"
-                : status === "processing"
-                ? "bg-amber-500 text-white"
-                : "bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white shadow-indigo-500/30"
-            }`}
-          >
-            {status === "listening" ? (
-              <MicOff className="w-5 h-5" />
-            ) : (
-              <Mic className="w-5 h-5" />
-            )}
-          </button>
-        </div>
+          <div className="flex items-center gap-2" aria-live="polite">
+            <div className="flex items-center gap-0.5 h-5" aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => (
+                <motion.span
+                  key={i}
+                  animate={
+                    status === "listening"
+                      ? { scaleY: [0.35, 1, 0.4] }
+                      : { scaleY: 0.35 }
+                  }
+                  transition={
+                    status === "listening"
+                      ? { repeat: Infinity, duration: 0.75, delay: i * 0.1 }
+                      : { duration: 0.2 }
+                  }
+                  className={`w-0.5 h-4 rounded-full origin-center ${
+                    status === "listening"
+                      ? "bg-rose-500"
+                      : "bg-stone-300 dark:bg-zinc-700"
+                  }`}
+                />
+              ))}
+            </div>
 
-        <div
-          className={`flex items-center gap-1 h-7 transition-opacity ${
-            status === "listening" ? "opacity-100" : "opacity-30"
-          }`}
-          aria-hidden="true"
-        >
-          {[0, 1, 2, 3].map((i) => (
             <span
-              key={`r-${i}`}
-              className={`w-1 rounded-full bg-violet-500 ${
-                status === "listening" ? "animate-wave-bar h-6" : "h-2.5"
+              className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
+                status === "listening"
+                  ? "text-rose-700 dark:text-rose-400"
+                  : status === "processing"
+                  ? "text-amber-700 dark:text-amber-400"
+                  : isSpeaking
+                  ? "text-teal-700 dark:text-teal-400"
+                  : "text-stone-600 dark:text-zinc-400"
               }`}
-              style={{ animationDelay: `${(3 - i) * 0.12}s` }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Live Status + Hands-Free + Speed Controls */}
-      <div className="flex flex-wrap items-center justify-center gap-1.5" aria-live="polite">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-            status === "listening"
-              ? "bg-rose-100 text-rose-800"
-              : status === "processing"
-              ? "bg-amber-100 text-amber-800"
-              : isSpeaking
-              ? "bg-emerald-100 text-emerald-800"
-              : "bg-indigo-50 text-indigo-700"
-          }`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              status === "listening"
-                ? "bg-rose-500 animate-ping"
+            >
+              {status === "listening"
+                ? t(UI_TEXT.hero.listeningBtn, lang)
                 : status === "processing"
-                ? "bg-amber-500"
+                ? t(UI_TEXT.voice.processingStatus, lang)
                 : isSpeaking
-                ? "bg-emerald-500 animate-pulse"
-                : "bg-indigo-400"
-            }`}
+                ? t(UI_TEXT.voice.speakingStatus, lang)
+                : `${t(UI_TEXT.voice.idleHint, lang)} (${LANGUAGE_META[lang].nativeName})`}
+            </span>
+          </div>
+        </div>
+
+        {/* Utility Controls */}
+        <div className="flex items-center gap-1.5">
+          {isSpeaking && (
+            <motion.button
+              whileTap={{ scale: 0.94 }}
+              type="button"
+              onClick={stopVoice}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-[11px] font-semibold transition cursor-pointer"
+            >
+              <Square className="w-2.5 h-2.5 fill-rose-600 dark:fill-rose-400" />
+              {t(UI_TEXT.common.stopVoice, lang)}
+            </motion.button>
+          )}
+
+          {speechSupported && (
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              type="button"
+              onClick={() => setHandsFree(!handsFree)}
+              aria-pressed={handsFree}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                handsFree
+                  ? "bg-teal-50 dark:bg-teal-950/60 border-teal-300 dark:border-teal-700 text-teal-900 dark:text-teal-300"
+                  : "bg-stone-50 dark:bg-zinc-900 border-stone-200 dark:border-zinc-700 text-stone-600 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800"
+              }`}
+            >
+              <Headphones className="w-3 h-3" />
+              {handsFree ? t(UI_TEXT.voice.handsFreeOn, lang) : t(UI_TEXT.voice.handsFreeOff, lang)}
+            </motion.button>
+          )}
+
+          <SelectMenu
+            size="xs"
+            placement="top"
+            align="right"
+            ariaLabel="Voice speech rate"
+            value={String(speechRate) as "0.85" | "1" | "1.15"}
+            onChange={(val) => setSpeechRate(Number(val) as 0.85 | 1 | 1.15)}
+            options={speedMenuOptions}
+            className="tabular-nums"
           />
-          {status === "listening"
-            ? t(UI_TEXT.hero.listeningBtn, lang)
-            : status === "processing"
-            ? t(UI_TEXT.voice.processingStatus, lang)
-            : isSpeaking
-            ? t(UI_TEXT.voice.speakingStatus, lang)
-            : `${t(UI_TEXT.voice.idleHint, lang)} (${LANGUAGE_META[lang].nativeName})`}
-        </span>
-
-        {isSpeaking && (
-          <button
-            type="button"
-            onClick={stopVoice}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition cursor-pointer"
-          >
-            <Square className="w-2.5 h-2.5 fill-rose-600" />
-            {t(UI_TEXT.common.stopVoice, lang)}
-          </button>
-        )}
-
-        {speechSupported && (
-          <button
-            type="button"
-            onClick={() => setHandsFree(!handsFree)}
-            aria-pressed={handsFree}
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
-              handsFree
-                ? "bg-violet-100 border-violet-300 text-violet-900"
-                : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-            }`}
-          >
-            <Sparkles className="w-2.5 h-2.5" />
-            {handsFree ? t(UI_TEXT.voice.handsFreeOn, lang) : t(UI_TEXT.voice.handsFreeOff, lang)}
-          </button>
-        )}
-
-        <select
-          aria-label="Voice speech rate"
-          value={speechRate}
-          onChange={(e) => setSpeechRate(Number(e.target.value) as 0.85 | 1 | 1.15)}
-          className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400"
-        >
-          {SPEED_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {t(UI_TEXT.voice[opt.labelKey], lang)}
-            </option>
-          ))}
-        </select>
+        </div>
       </div>
 
-      {/* Text Fallback Input + Auto-speak Toggle */}
-      <form onSubmit={handleSubmit} className="flex items-center gap-2">
-        <button
+      {/* Unified Composer Input */}
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-1.5 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1 focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/15 shadow-2xs transition"
+      >
+        <motion.button
+          whileTap={{ scale: 0.92 }}
           type="button"
           onClick={() => {
             if (autoSpeak) stopVoice();
@@ -440,14 +462,14 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
           }}
           title={autoSpeak ? t(UI_TEXT.voice.autoSpeakOn, lang) : t(UI_TEXT.voice.autoSpeakOff, lang)}
           aria-label={autoSpeak ? t(UI_TEXT.voice.autoSpeakOn, lang) : t(UI_TEXT.voice.autoSpeakOff, lang)}
-          className={`p-2.5 rounded-xl border transition focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer ${
+          className={`p-2 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer ${
             autoSpeak
-              ? "bg-indigo-50 border-indigo-200 text-indigo-700"
-              : "bg-slate-50 border-slate-200 text-slate-400"
+              ? "bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 hover:bg-teal-100 dark:hover:bg-teal-900/50"
+              : "bg-transparent text-stone-400 dark:text-zinc-500 hover:bg-stone-100 dark:hover:bg-zinc-800 hover:text-stone-600"
           }`}
         >
           {autoSpeak ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-        </button>
+        </motion.button>
 
         <input
           ref={inputRef}
@@ -456,16 +478,18 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
           onChange={(e) => setTextInput(e.target.value)}
           placeholder={t(UI_TEXT.common.typePlaceholder, lang)}
           aria-label={t(UI_TEXT.common.typePlaceholder, lang)}
-          className="flex-1 min-w-0 rounded-xl border border-indigo-100 bg-white px-3.5 py-2.5 text-sm text-indigo-950 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="flex-1 min-w-0 bg-transparent px-2 py-1.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-stone-400 dark:placeholder:text-zinc-500 focus:outline-none"
         />
 
-        <button
+        <motion.button
+          whileTap={{ scale: 0.92 }}
+          whileHover={{ scale: 1.03 }}
           type="submit"
           aria-label={t(UI_TEXT.common.send, lang)}
-          className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+          className="p-2 rounded-lg bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 dark:hover:bg-teal-500 text-white shadow-2xs focus:outline-none focus:ring-2 focus:ring-teal-600 transition cursor-pointer"
         >
           <Send className="w-4 h-4" />
-        </button>
+        </motion.button>
       </form>
     </div>
   );

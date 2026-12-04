@@ -17,6 +17,8 @@ import {
   Building2,
   CalendarPlus,
 } from "lucide-react";
+import { motion } from "motion/react";
+import { SelectMenu, SPRING_SNAPPY } from "@/components/ui/Primitives";
 import { useApp } from "@/context/AppContext";
 import {
   COURSE_OPTIONS,
@@ -241,16 +243,16 @@ export default function ScholarshipsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-3xl bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 text-white p-6 sm:p-8 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="rounded-2xl bg-[#141413] border border-zinc-800 text-white p-6 sm:p-8 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="space-y-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-indigo-100">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-zinc-300">
             <Landmark className="w-3.5 h-3.5 text-amber-300" />
             National, West Bengal &amp; Corporate Scholarship Discovery
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold">
             {t(UI_TEXT.nav.scholarships, lang)}
           </h1>
-          <p className="text-xs sm:text-sm text-indigo-200 max-w-2xl">
+          <p className="text-xs sm:text-sm text-zinc-300 max-w-2xl">
             Official portal directories (NSP, AICTE, UGC, SVMCM, Aikyashree, OASIS,
             HDFC Parivartan) plus demonstration practice schemes. Eligibility is
             preliminary — final verification happens on the official portal.
@@ -259,14 +261,14 @@ export default function ScholarshipsPage() {
 
         <div className="rounded-2xl bg-white/10 border border-white/15 px-5 py-3.5 shrink-0 flex items-center gap-4">
           <div>
-            <p className="text-xs text-indigo-200">Profile Completeness</p>
+            <p className="text-xs text-zinc-300">Profile Completeness</p>
             <p className="text-2xl font-extrabold text-emerald-300">
               {profileCompleteness}%
             </p>
           </div>
           <Link
             href="/profile"
-            className="px-3.5 py-2 rounded-xl bg-white text-indigo-950 text-xs font-bold hover:bg-indigo-50 transition"
+            className="px-3.5 py-2 rounded-xl bg-white text-zinc-950 dark:bg-zinc-100 dark:text-zinc-950 text-xs font-bold hover:bg-stone-100 transition"
           >
             Update Profile
           </Link>
@@ -274,7 +276,7 @@ export default function ScholarshipsPage() {
       </div>
 
       {/* Provider Status & Refresh */}
-      <div className="rounded-2xl bg-white border border-indigo-100 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
+      <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {providers.map((p) => (
             <span
@@ -282,9 +284,9 @@ export default function ScholarshipsPage() {
               className={`px-2.5 py-1 rounded-full font-bold ${
                 p.ok
                   ? p.dataSourceType === "DEMO"
-                    ? "bg-amber-50 text-amber-800 border border-amber-200"
-                    : "bg-indigo-50 text-indigo-800 border border-indigo-200"
-                  : "bg-rose-50 text-rose-700 border border-rose-200"
+                    ? "bg-amber-50 dark:bg-amber-950/40 text-amber-800 border border-amber-200 dark:border-amber-800/60"
+                    : "bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 border border-stone-200 dark:border-zinc-800"
+                  : "bg-rose-50 dark:bg-rose-950/40 text-rose-700 border border-rose-200 dark:border-rose-800/60"
               }`}
             >
               {p.name.split("(")[0].trim()}: {p.ok ? `${p.count}` : "Unavailable"}
@@ -296,7 +298,7 @@ export default function ScholarshipsPage() {
           type="button"
           onClick={() => void loadScholarships()}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold transition self-start lg:self-auto"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 disabled:opacity-50 text-white text-xs font-bold transition self-start lg:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh Sources
@@ -304,7 +306,7 @@ export default function ScholarshipsPage() {
       </div>
 
       {/* Safety & Fee Warning */}
-      <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900 flex items-start gap-2.5">
+      <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
         <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
         <p>
           <strong>Safety &amp; Verification Notice:</strong> Legitimate government and
@@ -315,13 +317,13 @@ export default function ScholarshipsPage() {
       </div>
 
       {!user && (
-        <div className="rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-indigo-950">
+        <div className="rounded-2xl bg-teal-50 dark:bg-teal-950/50 border border-stone-200 dark:border-zinc-800 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-950 dark:text-zinc-50">
           <p>
             <strong>Guest Demo Mode:</strong> You are viewing demonstration scholarships only. Sign in to unlock all official &amp; live scholarships (NSP, SVMCM, AICTE, Corporate CSR) with zero demo items.
           </p>
           <Link
             href="/login?next=/scholarships"
-            className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shrink-0 self-start sm:self-auto"
+            className="px-3.5 py-2 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 text-white font-bold shrink-0 self-start sm:self-auto"
           >
             Sign In for Real Schemes
           </Link>
@@ -329,7 +331,7 @@ export default function ScholarshipsPage() {
       )}
 
       {/* Tabs + Search + Filters */}
-      <div className="rounded-3xl bg-white border border-indigo-100 p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap gap-2">
           {(
             [
@@ -349,13 +351,20 @@ export default function ScholarshipsPage() {
               key={tItem.id}
               type="button"
               onClick={() => setTab(tItem.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+              className={`relative px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                 tab === tItem.id
-                  ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs"
-                  : "bg-indigo-50 text-indigo-800 hover:bg-indigo-100"
+                  ? "text-white"
+                  : "bg-stone-100 dark:bg-zinc-800 text-zinc-700 hover:bg-stone-200/80"
               }`}
             >
-              {tItem.label}
+              {tab === tItem.id && (
+                <motion.span
+                  layoutId="sch-tab-pill"
+                  transition={SPRING_SNAPPY}
+                  className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-teal-600 shadow-2xs"
+                />
+              )}
+              <span className="relative z-10">{tItem.label}</span>
             </button>
           ))}
         </div>
@@ -369,117 +378,107 @@ export default function ScholarshipsPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search SVMCM, NSP, HDFC..."
               aria-label="Search scholarships"
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-indigo-100 bg-indigo-50/40 text-xs sm:text-sm text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 text-xs sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
 
-          <select
-            aria-label="Filter by state"
+          <SelectMenu
+            fullWidth
+            size="sm"
+            ariaLabel="Filter by state"
             value={stateFilter}
-            onChange={(e) => setStateFilter(e.target.value)}
-            className="rounded-xl border border-indigo-100 bg-white px-2.5 py-2 text-xs font-semibold text-indigo-950"
-          >
-            <option value="all">All States</option>
-            {STATE_OPTIONS.map((st) => (
-              <option key={st} value={st}>
-                {st}
-              </option>
-            ))}
-          </select>
+            onChange={setStateFilter}
+            options={[
+              { value: "all", label: "All States" },
+              ...STATE_OPTIONS.map((st) => ({ value: st, label: st })),
+            ]}
+          />
 
-          <select
-            aria-label="Filter by degree"
+          <SelectMenu
+            fullWidth
+            size="sm"
+            ariaLabel="Filter by degree"
             value={degreeFilter}
-            onChange={(e) => setDegreeFilter(e.target.value)}
-            className="rounded-xl border border-indigo-100 bg-white px-2.5 py-2 text-xs font-semibold text-indigo-950"
-          >
-            <option value="all">All Degrees</option>
-            {COURSE_OPTIONS.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+            onChange={setDegreeFilter}
+            options={[
+              { value: "all", label: "All Degrees" },
+              ...COURSE_OPTIONS.map((c) => ({ value: c, label: c })),
+            ]}
+          />
 
-          <select
-            aria-label="Filter by academic year"
+          <SelectMenu
+            fullWidth
+            size="sm"
+            ariaLabel="Filter by academic year"
             value={yearFilter}
-            onChange={(e) => setYearFilter(e.target.value)}
-            className="rounded-xl border border-indigo-100 bg-white px-2.5 py-2 text-xs font-semibold text-indigo-950"
-          >
-            <option value="all">All Academic Years</option>
-            {YEAR_OPTIONS.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
+            onChange={setYearFilter}
+            options={[
+              { value: "all", label: "All Academic Years" },
+              ...YEAR_OPTIONS.map((y) => ({ value: y, label: y })),
+            ]}
+          />
 
-          <select
-            aria-label="Filter by income"
+          <SelectMenu
+            fullWidth
+            size="sm"
+            ariaLabel="Filter by income"
             value={incomeFilter}
-            onChange={(e) => setIncomeFilter(e.target.value)}
-            className="rounded-xl border border-indigo-100 bg-white px-2.5 py-2 text-xs font-semibold text-indigo-950"
-          >
-            <option value="all">All Income Brackets</option>
-            {INCOME_OPTIONS.map((inc) => (
-              <option key={inc.value} value={inc.value}>
-                {inc.value}
-              </option>
-            ))}
-          </select>
+            onChange={setIncomeFilter}
+            options={[
+              { value: "all", label: "All Income Brackets" },
+              ...INCOME_OPTIONS.map((inc) => ({ value: inc.value, label: inc.value })),
+            ]}
+          />
 
-          <select
-            aria-label="Filter by institution type"
+          <SelectMenu
+            fullWidth
+            size="sm"
+            ariaLabel="Filter by institution type"
             value={instFilter}
-            onChange={(e) => setInstFilter(e.target.value)}
-            className="rounded-xl border border-indigo-100 bg-white px-2.5 py-2 text-xs font-semibold text-indigo-950"
-          >
-            <option value="all">All Institution Types</option>
-            {INSTITUTION_OPTIONS.map((inst) => (
-              <option key={inst} value={inst}>
-                {inst}
-              </option>
-            ))}
-          </select>
+            onChange={setInstFilter}
+            options={[
+              { value: "all", label: "All Institution Types" },
+              ...INSTITUTION_OPTIONS.map((inst) => ({ value: inst, label: inst })),
+            ]}
+          />
 
-          <select
-            aria-label="Filter by application status"
+          <SelectMenu
+            fullWidth
+            size="sm"
+            ariaLabel="Filter by application status"
             value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(e.target.value as "all" | ScholarshipApplicationStatus)
+            onChange={(val) =>
+              setStatusFilter(val as "all" | ScholarshipApplicationStatus)
             }
-            className="rounded-xl border border-indigo-100 bg-white px-2.5 py-2 text-xs font-semibold text-indigo-950"
-          >
-            <option value="all">All Statuses</option>
-            <option value="OPEN">OPEN</option>
-            <option value="UPCOMING">UPCOMING</option>
-            <option value="UNVERIFIED">UNVERIFIED (Check Portal)</option>
-            <option value="INFORMATION_ONLY">INFORMATION ONLY</option>
-            <option value="CLOSED">CLOSED</option>
-          </select>
+            options={[
+              { value: "all", label: "All Statuses" },
+              { value: "OPEN", label: "OPEN" },
+              { value: "UPCOMING", label: "UPCOMING" },
+              { value: "UNVERIFIED", label: "UNVERIFIED (Check Portal)" },
+              { value: "INFORMATION_ONLY", label: "INFORMATION ONLY" },
+              { value: "CLOSED", label: "CLOSED" },
+            ]}
+          />
 
-          <select
-            aria-label="Filter by sponsor"
+          <SelectMenu
+            fullWidth
+            size="sm"
+            ariaLabel="Filter by sponsor"
             value={sponsorFilter}
-            onChange={(e) => setSponsorFilter(e.target.value)}
-            className="rounded-xl border border-indigo-100 bg-white px-2.5 py-2 text-xs font-semibold text-indigo-950"
-          >
-            <option value="all">All Sponsors</option>
-            {sponsors.map((sp) => (
-              <option key={sp} value={sp}>
-                {sp}
-              </option>
-            ))}
-          </select>
+            onChange={setSponsorFilter}
+            options={[
+              { value: "all", label: "All Sponsors" },
+              ...sponsors.map((sp) => ({ value: sp, label: sp })),
+            ]}
+          />
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-zinc-400 cursor-pointer">
           <input
             type="checkbox"
             checked={hideNotEligible}
             onChange={(e) => setHideNotEligible(e.target.checked)}
-            className="rounded text-indigo-600"
+            className="rounded text-teal-700 dark:text-teal-400"
           />
           Hide schemes where my profile does not meet mandatory criteria
         </label>
@@ -491,16 +490,16 @@ export default function ScholarshipsPage() {
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-56 rounded-3xl bg-white border border-indigo-100 p-6 animate-pulse space-y-3"
+              className="h-56 rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-6 animate-pulse space-y-3"
             >
-              <div className="h-4 w-28 bg-indigo-100 rounded" />
-              <div className="h-5 w-3/4 bg-indigo-100 rounded" />
-              <div className="h-3 w-full bg-slate-100 rounded" />
+              <div className="h-4 w-28 bg-stone-100 dark:bg-zinc-800 rounded" />
+              <div className="h-5 w-3/4 bg-stone-100 dark:bg-zinc-800 rounded" />
+              <div className="h-3 w-full bg-slate-100 dark:bg-zinc-800 rounded" />
             </div>
           ))}
         </div>
       ) : loadError ? (
-        <div className="rounded-3xl bg-rose-50 border border-rose-200 p-6 text-sm text-rose-800 flex items-center justify-between gap-3">
+        <div className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 p-6 text-sm text-rose-800 dark:text-rose-300 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
             <span>{loadError}</span>
@@ -514,11 +513,11 @@ export default function ScholarshipsPage() {
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-indigo-100 p-10 text-center space-y-3">
-          <p className="text-base font-bold text-indigo-950">
+        <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 p-10 text-center space-y-3">
+          <p className="text-base font-bold text-zinc-950 dark:text-zinc-50">
             No scholarships match your current filters
           </p>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-zinc-400">
             Try resetting filters or switching to &ldquo;All Sources&rdquo;.
           </p>
           <button
@@ -535,14 +534,14 @@ export default function ScholarshipsPage() {
               setSponsorFilter("all");
               setHideNotEligible(false);
             }}
-            className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold"
+            className="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold"
           >
             Reset Filters
           </button>
         </div>
       ) : (
         <div className="space-y-4">
-          <details className="rounded-2xl bg-rose-50/70 border border-rose-200 px-4 py-3 text-xs text-rose-950">
+          <details className="rounded-2xl bg-rose-50/70 border border-rose-200 dark:border-rose-800/60 px-4 py-3 text-xs text-rose-950">
             <summary className="font-bold cursor-pointer flex items-center gap-2 list-none">
               <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
               <span>
@@ -555,7 +554,7 @@ export default function ScholarshipsPage() {
                   key={m.id}
                   className="rounded-xl bg-white/80 border border-rose-100 p-2.5"
                 >
-                  <p className="font-bold text-rose-900">{m.title[lang]}</p>
+                  <p className="font-bold text-rose-900 dark:text-rose-200">{m.title[lang]}</p>
                   <p className="text-rose-800/90 mt-0.5">{m.detail[lang]}</p>
                 </div>
               ))}
@@ -579,7 +578,7 @@ export default function ScholarshipsPage() {
             return (
               <article
                 key={sch.id}
-                className="rounded-3xl bg-white border border-indigo-100 shadow-sm hover:shadow-md transition p-5 sm:p-6 flex flex-col justify-between space-y-4"
+                className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 shadow-sm hover:shadow-md transition p-5 sm:p-6 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
                   {/* Badges */}
@@ -590,23 +589,23 @@ export default function ScholarshipsPage() {
                           sch.dataSourceType === "DEMO"
                             ? "bg-amber-100 text-amber-800"
                             : sch.dataSourceType === "VERIFIED INFORMATION"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-indigo-100 text-indigo-800"
+                            ? "bg-emerald-100 text-emerald-800 dark:text-emerald-300"
+                            : "bg-stone-100 dark:bg-zinc-800 text-teal-800 dark:text-teal-300"
                         }`}
                       >
                         {sch.dataSourceType}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
                         {sch.category}
                       </span>
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                           match.status === "INDICATIVE_MATCH"
-                            ? "bg-emerald-100 text-emerald-800"
+                            ? "bg-emerald-100 text-emerald-800 dark:text-emerald-300"
                             : match.status === "NEEDS_INFORMATION" ||
                               match.status === "NEEDS_VERIFICATION"
                             ? "bg-sky-100 text-sky-800"
-                            : "bg-rose-100 text-rose-800"
+                            : "bg-rose-100 text-rose-800 dark:text-rose-300"
                         }`}
                       >
                         {match.percentage}% •{" "}
@@ -626,39 +625,39 @@ export default function ScholarshipsPage() {
                       aria-label={isSaved ? "Remove saved scholarship" : "Save scholarship"}
                       className={`p-2 rounded-xl transition ${
                         isSaved
-                          ? "bg-indigo-100 text-indigo-700"
-                          : "hover:bg-indigo-50 text-slate-500"
+                          ? "bg-stone-100 dark:bg-zinc-800 text-teal-700 dark:text-teal-400"
+                          : "hover:bg-stone-100 text-slate-500 dark:text-zinc-400"
                       }`}
                     >
-                      <Bookmark className={`w-4 h-4 ${isSaved ? "fill-indigo-600" : ""}`} />
+                      <Bookmark className={`w-4 h-4 ${isSaved ? "fill-teal-700 text-teal-700 dark:text-teal-400" : ""}`} />
                     </button>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-stone-200 dark:border-zinc-800 flex items-center justify-center shrink-0">
                       {sch.category === "Corporate" ? (
-                        <Building2 className="w-5 h-5 text-indigo-600" />
+                        <Building2 className="w-5 h-5 text-teal-700 dark:text-teal-400" />
                       ) : (
-                        <GraduationCap className="w-5 h-5 text-indigo-600" />
+                        <GraduationCap className="w-5 h-5 text-teal-700 dark:text-teal-400" />
                       )}
                     </div>
                     <div>
-                      <h2 className="text-base sm:text-lg font-bold text-indigo-950 leading-snug">
+                      <h2 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-zinc-50 leading-snug">
                         {sch.title}
                       </h2>
-                      <p className="text-xs text-slate-500">{sch.provider}</p>
+                      <p className="text-xs text-slate-500 dark:text-zinc-400">{sch.provider}</p>
                     </div>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-zinc-300 leading-relaxed">
                     {sch.description}
                   </p>
 
                   <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
-                    <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-900">
+                    <span className="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/50 text-zinc-900 dark:text-zinc-100">
                       Support: {sch.amountLabel}
                     </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                    <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
                       Window: {sch.deadline ? `Deadline ${sch.deadline}` : sch.applicationStatus}
                     </span>
                     {isValidIsoDate(sch.deadline) && (
@@ -672,7 +671,7 @@ export default function ScholarshipsPage() {
                             url: sch.applicationUrl || sch.officialSourceUrl,
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 cursor-pointer transition"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/50 hover:bg-stone-100 text-teal-800 dark:text-teal-300 border border-stone-200 dark:border-zinc-800 cursor-pointer transition"
                         title="Download calendar reminder (.ics)"
                       >
                         <CalendarPlus className="w-3 h-3" />
@@ -684,8 +683,8 @@ export default function ScholarshipsPage() {
                         href="/documents"
                         className={`px-2.5 py-1 rounded-lg transition ${
                           docReadiness.isReady
-                            ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                            : "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
+                            : "bg-amber-50 dark:bg-amber-950/40 text-amber-800 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100"
                         }`}
                       >
                         {docReadiness.isReady
@@ -696,17 +695,17 @@ export default function ScholarshipsPage() {
                   </div>
 
                   {/* 3-Bullet Plain-Language Rule Summary */}
-                  <ul className="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-1 text-xs text-slate-700">
+                  <ul className="rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 p-3 space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                     <li>
-                      <strong className="text-indigo-950">How much you get:</strong>{" "}
+                      <strong className="text-zinc-950 dark:text-zinc-50">How much you get:</strong>{" "}
                       {summary3.howMuch}
                     </li>
                     <li>
-                      <strong className="text-indigo-950">Who qualifies:</strong>{" "}
+                      <strong className="text-zinc-950 dark:text-zinc-50">Who qualifies:</strong>{" "}
                       {summary3.whoQualifies}
                     </li>
                     <li>
-                      <strong className="text-indigo-950">Exact documents needed:</strong>{" "}
+                      <strong className="text-zinc-950 dark:text-zinc-50">Exact documents needed:</strong>{" "}
                       {summary3.exactDocs.join(", ")}
                       {docReadiness.missingLabels.length > 0 && (
                         <span className="text-amber-700 font-medium">
@@ -718,9 +717,9 @@ export default function ScholarshipsPage() {
                   </ul>
 
                   {/* Match Explanation */}
-                  <div className="rounded-2xl bg-indigo-50/40 border border-indigo-100 p-3 space-y-1 text-xs">
+                  <div className="rounded-2xl bg-[#faf9f6] dark:bg-zinc-900/70 border border-stone-200 dark:border-zinc-800 p-3 space-y-1 text-xs">
                     {match.satisfied.map((s, i) => (
-                      <p key={`s-${i}`} className="text-emerald-800 flex items-center gap-1.5">
+                      <p key={`s-${i}`} className="text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                         {s}
                       </p>
@@ -736,13 +735,13 @@ export default function ScholarshipsPage() {
                       </p>
                     ))}
                     {match.verifyOnPortal.length > 0 && (
-                      <p className="text-slate-600 pt-1 border-t border-indigo-100/70">
+                      <p className="text-slate-600 dark:text-zinc-400 pt-1 border-t border-stone-200/70">
                         Verify on portal: {match.verifyOnPortal.slice(0, 2).join(" • ")}
                       </p>
                     )}
                   </div>
 
-                  <p className="text-[11px] text-slate-500">{sch.freshVsRenewalNote}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">{sch.freshVsRenewalNote}</p>
 
                   <p className="text-[11px] text-slate-400">
                     Source:{" "}
@@ -750,7 +749,7 @@ export default function ScholarshipsPage() {
                       href={sch.officialSourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline hover:text-indigo-700"
+                      className="underline hover:text-teal-700"
                     >
                       {sch.sourceName}
                     </a>{" "}
@@ -759,7 +758,7 @@ export default function ScholarshipsPage() {
                 </div>
 
                 {/* Tracking & Official Portal Footer */}
-                <div className="pt-3 border-t border-slate-100 space-y-3">
+                <div className="pt-3 border-t border-slate-100 dark:border-zinc-800/80 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <select
@@ -773,7 +772,7 @@ export default function ScholarshipsPage() {
                             updateOpportunityTracking(sch.id, sch.title, val);
                           }
                         }}
-                        className="rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-950"
+                        className="rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-900 px-3 py-1.5 text-xs font-bold text-zinc-950 dark:text-zinc-50"
                       >
                         <option value="">Track Status...</option>
                         {TRACKING_OPTIONS.map((opt) => (
@@ -793,7 +792,7 @@ export default function ScholarshipsPage() {
                             setNotesDraft(tracking?.notes || "");
                           }
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-xs font-semibold text-slate-700 dark:text-zinc-300"
                       >
                         <FileEdit className="w-3.5 h-3.5" />
                         Notes
@@ -815,7 +814,7 @@ export default function ScholarshipsPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedScholarship(legacyDemo)}
-                        className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold"
+                        className="px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 text-white text-xs font-bold"
                       >
                         {t(UI_TEXT.common.viewDetails, lang)}
                       </button>
@@ -825,7 +824,7 @@ export default function ScholarshipsPage() {
                           href={sch.applicationUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-xs"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 text-white text-xs font-bold shadow-xs"
                         >
                           Visit Official Portal
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -841,7 +840,7 @@ export default function ScholarshipsPage() {
                         value={notesDraft}
                         onChange={(e) => setNotesDraft(e.target.value)}
                         placeholder="Add personal scholarship notes..."
-                        className="flex-1 rounded-xl border border-indigo-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                        className="flex-1 rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"
                       />
                       <button
                         type="button"
@@ -854,7 +853,7 @@ export default function ScholarshipsPage() {
                           );
                           setEditingNotesId(null);
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold"
+                        className="px-3 py-1.5 rounded-xl bg-teal-700 text-white text-xs font-bold"
                       >
                         Save
                       </button>

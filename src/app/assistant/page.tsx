@@ -1,11 +1,13 @@
 "use client";
 
 import React from "react";
-import { Sparkles, ShieldCheck, MessageSquare } from "lucide-react";
+import { motion } from "motion/react";
+import { UserCheck, ShieldCheck, MessageSquare, ArrowRight } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { AssistantWidget } from "@/components/AssistantWidget";
 import { t, UI_TEXT } from "@/lib/i18n";
 import { Language } from "@/types";
+import { SurfaceCard } from "@/components/ui/Primitives";
 
 const SAMPLE_PROMPTS: Record<Language, string[]> = {
   en: [
@@ -32,13 +34,23 @@ export default function AssistantPage() {
   const { lang, sendMessage, profile } = useApp();
   const notSet = t(UI_TEXT.voice.notSetYet, lang);
 
+  const contextRows = [
+    { label: t(UI_TEXT.voice.ctxCourse, lang), value: profile.course || notSet },
+    { label: t(UI_TEXT.voice.ctxBranch, lang), value: profile.branch || notSet },
+    { label: t(UI_TEXT.voice.ctxYear, lang), value: profile.year || notSet },
+    { label: t(UI_TEXT.voice.ctxInstitution, lang), value: profile.institutionType || notSet },
+    { label: t(UI_TEXT.voice.ctxIncome, lang), value: profile.annualIncome || notSet },
+    { label: t(UI_TEXT.voice.ctxState, lang), value: profile.state || notSet },
+    { label: t(UI_TEXT.voice.ctxCategory, lang), value: profile.category || notSet },
+  ];
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-indigo-950">
+      <div className="border-b border-stone-200 dark:border-zinc-800 pb-4">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
           {t(UI_TEXT.nav.assistant, lang)}
         </h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-sm text-stone-600 dark:text-zinc-400 mt-1 max-w-2xl">
           {t(UI_TEXT.voice.pageSubtitle, lang)}
         </p>
       </div>
@@ -49,44 +61,48 @@ export default function AssistantPage() {
         </div>
 
         <aside className="lg:col-span-4 space-y-4">
-          <div className="rounded-3xl bg-white border border-indigo-100 p-5 shadow-xs space-y-3">
-            <h2 className="text-sm font-bold text-indigo-950 flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-indigo-600" />
+          <SurfaceCard className="p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-teal-700 dark:text-teal-400" />
               {t(UI_TEXT.voice.tryAsking, lang)}
             </h2>
             <div className="space-y-2">
               {SAMPLE_PROMPTS[lang].map((p, idx) => (
-                <button
+                <motion.button
                   key={idx}
+                  whileHover={{ x: 2 }}
+                  whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={() => sendMessage(p)}
-                  className="w-full text-left p-3 rounded-2xl bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-100 text-xs font-medium text-indigo-950 transition cursor-pointer"
+                  className="group w-full flex items-center justify-between gap-2 text-left p-3 rounded-xl bg-stone-50 dark:bg-zinc-900 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 border border-stone-200/90 dark:border-zinc-800 hover:border-teal-300 dark:hover:border-teal-700 text-xs font-medium text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
                 >
-                  &ldquo;{p}&rdquo;
-                </button>
+                  <span>&ldquo;{p}&rdquo;</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-teal-700 dark:group-hover:text-teal-400 shrink-0 transition-colors" />
+                </motion.button>
               ))}
             </div>
-          </div>
+          </SurfaceCard>
 
-          <div className="rounded-3xl bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-100 p-5 space-y-2">
-            <h2 className="text-sm font-bold text-indigo-950 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-violet-600" />
+          <SurfaceCard delay={0.05} className="p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-teal-700 dark:text-teal-400" />
               {t(UI_TEXT.voice.detectedContext, lang)}
             </h2>
-            <ul className="text-xs text-slate-700 space-y-1">
-              <li>{t(UI_TEXT.voice.ctxCourse, lang)}: {profile.course || notSet}</li>
-              <li>{t(UI_TEXT.voice.ctxBranch, lang)}: {profile.branch || notSet}</li>
-              <li>{t(UI_TEXT.voice.ctxYear, lang)}: {profile.year || notSet}</li>
-              <li>{t(UI_TEXT.voice.ctxInstitution, lang)}: {profile.institutionType || notSet}</li>
-              <li>{t(UI_TEXT.voice.ctxIncome, lang)}: {profile.annualIncome || notSet}</li>
-              <li>{t(UI_TEXT.voice.ctxState, lang)}: {profile.state || notSet}</li>
-              <li>{t(UI_TEXT.voice.ctxCategory, lang)}: {profile.category || notSet}</li>
-            </ul>
-          </div>
+            <dl className="divide-y divide-stone-100 dark:divide-zinc-800 text-xs">
+              {contextRows.map((row) => (
+                <div key={row.label} className="flex items-center justify-between py-1.5 gap-3">
+                  <dt className="text-stone-500 dark:text-zinc-400">{row.label}</dt>
+                  <dd className="font-medium text-zinc-900 dark:text-zinc-100 text-right truncate max-w-[60%]">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </SurfaceCard>
 
-          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-900 flex items-start gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-            <p>{t(UI_TEXT.privacyBanner, lang)}</p>
+          <div className="rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60 p-4 text-xs text-teal-950 dark:text-teal-200 flex items-start gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0 mt-0.5" />
+            <p className="leading-relaxed">{t(UI_TEXT.privacyBanner, lang)}</p>
           </div>
         </aside>
       </div>

@@ -15,6 +15,8 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import { motion } from "motion/react";
+import { SPRING_SNAPPY } from "@/components/ui/Primitives";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { sanitizeRedirectPath } from "@/lib/supabase/redirect";
@@ -202,21 +204,21 @@ function LoginFormContent() {
 
   return (
     <div className="max-w-md mx-auto py-4 sm:py-8 space-y-5">
-      <div className="rounded-3xl bg-white border border-indigo-100 shadow-xl shadow-indigo-950/5 p-6 sm:p-8 space-y-6">
+      <div className="rounded-2xl bg-white dark:bg-[#131316] border border-stone-200 dark:border-zinc-800 shadow-xl shadow-zinc-950/5 p-6 sm:p-8 space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center mx-auto shadow-md">
+          <div className="w-12 h-12 rounded-2xl bg-[#141413] text-white flex items-center justify-center mx-auto shadow-md">
             <GraduationCap className="w-6 h-6" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-indigo-950">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-zinc-950 dark:text-zinc-50">
             {titles[mode]}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">
             Save your scholarship preferences &amp; document checklist securely.
           </p>
         </div>
 
         {!configured && (
-          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 flex items-start gap-2.5">
+          <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 p-3.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Supabase Setup Pending</p>
@@ -229,7 +231,7 @@ function LoginFormContent() {
         )}
 
         {/* Mode Switcher */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-indigo-50/80">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-stone-100 dark:bg-zinc-800 border border-stone-200/80">
           <button
             type="button"
             onClick={() => {
@@ -237,13 +239,20 @@ function LoginFormContent() {
               setErrorMsg(null);
               setInfoMsg(null);
             }}
-            className={`py-2 rounded-xl text-xs font-bold transition ${
+            className={`relative py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               mode === "signin"
-                ? "bg-white text-indigo-950 shadow-xs"
-                : "text-indigo-700 hover:text-indigo-950"
+                ? "text-zinc-950 dark:text-zinc-50"
+                : "text-stone-600 dark:text-zinc-400 hover:text-zinc-950"
             }`}
           >
-            Sign In
+            {mode === "signin" && (
+              <motion.span
+                layoutId="auth-mode-pill"
+                transition={SPRING_SNAPPY}
+                className="absolute inset-0 rounded-lg bg-white dark:bg-[#131316] shadow-xs"
+              />
+            )}
+            <span className="relative z-10">Sign In</span>
           </button>
           <button
             type="button"
@@ -252,20 +261,27 @@ function LoginFormContent() {
               setErrorMsg(null);
               setInfoMsg(null);
             }}
-            className={`py-2 rounded-xl text-xs font-bold transition ${
+            className={`relative py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               mode === "signup"
-                ? "bg-white text-indigo-950 shadow-xs"
-                : "text-indigo-700 hover:text-indigo-950"
+                ? "text-zinc-950 dark:text-zinc-50"
+                : "text-stone-600 dark:text-zinc-400 hover:text-zinc-950"
             }`}
           >
-            Sign Up
+            {mode === "signup" && (
+              <motion.span
+                layoutId="auth-mode-pill"
+                transition={SPRING_SNAPPY}
+                className="absolute inset-0 rounded-lg bg-white dark:bg-[#131316] shadow-xs"
+              />
+            )}
+            <span className="relative z-10">Sign Up</span>
           </button>
         </div>
 
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-2xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 flex items-start gap-2"
+            className="rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 p-3 text-xs text-rose-800 dark:text-rose-300 flex items-start gap-2"
           >
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
@@ -275,7 +291,7 @@ function LoginFormContent() {
         {infoMsg && (
           <div
             role="status"
-            className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900 flex items-start gap-2"
+            className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 p-3 text-xs text-emerald-900 dark:text-emerald-200 flex items-start gap-2"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
             <span>{infoMsg}</span>
@@ -288,7 +304,7 @@ function LoginFormContent() {
               type="button"
               onClick={() => void handleGoogleSignIn()}
               disabled={loading || googleLoading}
-              className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-sm shadow-xs disabled:opacity-50 inline-flex items-center justify-center gap-2.5 transition cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-[#131316] hover:bg-slate-50 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 font-semibold text-sm shadow-xs disabled:opacity-50 inline-flex items-center justify-center gap-2.5 transition cursor-pointer"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -312,11 +328,11 @@ function LoginFormContent() {
             </button>
 
             <div className="relative flex items-center py-0.5">
-              <div className="flex-grow border-t border-slate-200" />
+              <div className="flex-grow border-t border-slate-200 dark:border-zinc-800" />
               <span className="shrink-0 mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 or with email
               </span>
-              <div className="flex-grow border-t border-slate-200" />
+              <div className="flex-grow border-t border-slate-200 dark:border-zinc-800" />
             </div>
           </>
         )}
@@ -326,7 +342,7 @@ function LoginFormContent() {
             <div>
               <label
                 htmlFor="auth-fullname"
-                className="block text-xs font-bold text-indigo-950 mb-1.5"
+                className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
               >
                 Full Name
               </label>
@@ -339,7 +355,7 @@ function LoginFormContent() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-indigo-200 text-sm text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
               </div>
             </div>
@@ -348,7 +364,7 @@ function LoginFormContent() {
           <div>
             <label
               htmlFor="auth-email"
-              className="block text-xs font-bold text-indigo-950 mb-1.5"
+              className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
             >
               Email Address
             </label>
@@ -361,7 +377,7 @@ function LoginFormContent() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="student@example.com"
-                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-indigo-200 text-sm text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
           </div>
@@ -370,7 +386,7 @@ function LoginFormContent() {
             <div>
               <label
                 htmlFor="auth-password"
-                className="block text-xs font-bold text-indigo-950 mb-1.5"
+                className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1.5"
               >
                 Password
               </label>
@@ -384,13 +400,13 @@ function LoginFormContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-indigo-200 text-sm text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-700 p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-teal-700 p-1"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -401,7 +417,7 @@ function LoginFormContent() {
           <button
             type="submit"
             disabled={loading || googleLoading}
-            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 text-white font-bold text-sm shadow-md shadow-indigo-500/20 inline-flex items-center justify-center gap-2 transition"
+            className="w-full py-3 px-4 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:bg-teal-800 disabled:opacity-50 text-white font-bold text-sm shadow-md shadow-zinc-950/10 inline-flex items-center justify-center gap-2 transition"
           >
             {loading
               ? "Please wait..."
@@ -414,7 +430,7 @@ function LoginFormContent() {
           </button>
         </form>
 
-        <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+        <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100 dark:border-zinc-800/80">
           {mode !== "reset" ? (
             <button
               type="button"
@@ -423,7 +439,7 @@ function LoginFormContent() {
                 setErrorMsg(null);
                 setInfoMsg(null);
               }}
-              className="text-indigo-600 font-semibold hover:underline"
+              className="text-teal-700 dark:text-teal-400 font-semibold hover:underline"
             >
               Forgot password?
             </button>
@@ -431,19 +447,19 @@ function LoginFormContent() {
             <button
               type="button"
               onClick={() => setMode("signin")}
-              className="text-indigo-600 font-semibold hover:underline"
+              className="text-teal-700 dark:text-teal-400 font-semibold hover:underline"
             >
               Back to Sign In
             </button>
           )}
 
-          <Link href="/" className="text-slate-500 hover:text-indigo-900 font-medium">
+          <Link href="/" className="text-slate-500 dark:text-zinc-400 hover:text-zinc-900 font-medium">
             Continue as Guest →
           </Link>
         </div>
       </div>
 
-      <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-900 flex items-start gap-2.5">
+      <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-4 py-3 text-xs text-emerald-900 dark:text-emerald-200 flex items-start gap-2.5">
         <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
         <p>
           Privacy Promise: We only store your non-sensitive education preferences and
@@ -458,7 +474,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-md mx-auto py-12 text-center text-sm text-indigo-700">
+        <div className="max-w-md mx-auto py-12 text-center text-sm text-teal-700 dark:text-teal-400">
           Loading authentication...
         </div>
       }

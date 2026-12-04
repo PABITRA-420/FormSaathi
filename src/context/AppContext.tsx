@@ -68,6 +68,8 @@ interface AppState {
   confirmPendingDetails: (messageId: string, accept: boolean) => void;
   clearMessages: () => void;
   isAssistantTyping: boolean;
+  isChatOpen: boolean;
+  setIsChatOpen: (open: boolean) => void;
   autoSpeak: boolean;
   setAutoSpeak: (val: boolean) => void;
   speechRate: 0.85 | 1 | 1.15;
@@ -185,6 +187,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [speechEndTick, setSpeechEndTick] = useState<number>(0);
   const [isAssistantTyping, setIsAssistantTyping] = useState<boolean>(false);
+  const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const chatRequestIdRef = useRef<number>(0);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [selectedScholarship, setSelectedScholarship] = useState<Scholarship | null>(null);
@@ -594,6 +597,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const sendMessage = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
+    setIsChatOpen(true);
 
     // 1. Pending confirmation card yes/no reply
     const lastPending = [...messages]
@@ -890,6 +894,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         confirmPendingDetails,
         clearMessages,
         isAssistantTyping,
+        isChatOpen,
+        setIsChatOpen,
         autoSpeak,
         setAutoSpeak,
         speechRate,
