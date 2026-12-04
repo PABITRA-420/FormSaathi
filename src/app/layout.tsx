@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { MotionProvider } from "@/components/MotionProvider";
 import { AppProvider } from "@/context/AppContext";
 import { AppShell } from "@/components/AppShell";
 import { ToastContainer } from "@/components/ToastContainer";
@@ -17,9 +18,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FormSaathi — Voice-First Scholarship Assistant",
+  title: "FormSaathi — Voice-First Scholarship & Career Guide",
   description:
-    "Helping Indian students discover scholarships, check indicative eligibility, and prepare documents using natural voice conversations in English, Hindi, and Bengali.",
+    "Helping Indian students discover scholarships, check indicative eligibility, and prepare portal-ready documents in English, Hindi, and Bengali.",
   keywords: [
     "FormSaathi",
     "scholarship assistant",
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
     "Hindi Bengali English",
   ],
   openGraph: {
-    title: "FormSaathi — Voice-First Scholarship Assistant",
+    title: "FormSaathi — Voice-First Scholarship & Career Guide",
     description:
       "Voice-first scholarship discovery, indicative eligibility matching, and document preparation for Indian students in English, Hindi, and Bengali.",
     type: "website",
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "FormSaathi — Voice-First Scholarship Assistant",
+    title: "FormSaathi — Voice-First Scholarship & Career Guide",
     description:
       "Helping Indian students discover scholarships and prepare documents using natural voice conversations.",
   },
@@ -52,12 +53,14 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full">
-        <AppProvider>
-          <AppShell>{children}</AppShell>
-          <ScholarshipModal />
-          <ToastContainer />
-        </AppProvider>
+      <body className="min-h-full selection:bg-teal-600 selection:text-white">
+        <MotionProvider>
+          <AppProvider>
+            <AppShell>{children}</AppShell>
+            <ScholarshipModal />
+            <ToastContainer />
+          </AppProvider>
+        </MotionProvider>
       </body>
     </html>
   );
