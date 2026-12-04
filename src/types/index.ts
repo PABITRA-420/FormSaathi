@@ -62,6 +62,7 @@ export interface VoiceMessage {
   text: string;
   timestamp: string;
   lang: Language;
+  expectedField?: keyof StudentProfile;
   confirmation?: {
     field: keyof StudentProfile;
     value: string;

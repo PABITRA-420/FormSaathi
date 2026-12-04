@@ -1,7 +1,23 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Mic, MicOff, Send, Volume2, VolumeX, AlertCircle, Square } from "lucide-react";
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  Mic,
+  MicOff,
+  Send,
+  Volume2,
+  VolumeX,
+  AlertCircle,
+  Square,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import {
   getSpeechRecognitionConstructor,
@@ -16,18 +32,31 @@ interface VoiceControlsProps {
 
 const emptySubscribe = () => () => {};
 
+const SPEED_OPTIONS: Array<{ value: 0.85 | 1 | 1.15; labelKey: "speedSlow" | "speedNormal" | "speedFast" }> = [
+  { value: 0.85, labelKey: "speedSlow" },
+  { value: 1, labelKey: "speedNormal" },
+  { value: 1.15, labelKey: "speedFast" },
+];
+
 export function VoiceControls({ compact = false, onTranscript }: VoiceControlsProps) {
   const {
     lang,
     sendMessage,
     autoSpeak,
     setAutoSpeak,
+    speechRate,
+    setSpeechRate,
+    handsFree,
+    setHandsFree,
     isSpeaking,
+    speechEndTick,
     stopVoice,
     showToast,
   } = useApp();
+
   const [textInput, setTextInput] = useState("");
   const [status, setStatus] = useState<"idle" | "listening" | "processing">("idle");
+  const [interimTranscript, setInterimTranscript] = useState("");
   const browserSupportsSpeech = useSyncExternalStore(
     emptySubscribe,
     () => Boolean(getSpeechRecognitionConstructor()),
@@ -36,33 +65,40 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
   const [runtimeUnsupported, setRuntimeUnsupported] = useState<boolean>(false);
   const speechSupported = browserSupportsSpeech && !runtimeUnsupported;
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const abortedRef = useRef(false);
+  const lastHandledEndTickRef = useRef(speechEndTick);
 
   useEffect(() => {
     return () => {
+      abortedRef.current = true;
       recognitionRef.current?.abort();
     };
   }, []);
 
-  const handleToggleListening = () => {
-    setErrorMsg(null);
+  const submitTranscript = useCallback(
+    (rawText: string) => {
+      const cleaned = rawText.trim();
+      if (!cleaned) return;
+      if (onTranscript) {
+        onTranscript(cleaned);
+      } else {
+        sendMessage(cleaned);
+      }
+    },
+    [onTranscript, sendMessage]
+  );
 
-    if (status === "listening") {
-      recognitionRef.current?.stop();
-      setStatus("idle");
-      return;
-    }
+  const startListening = useCallback(() => {
+    setErrorMsg(null);
+    setInterimTranscript("");
+    abortedRef.current = false;
 
     const SpeechRecognitionCtor = getSpeechRecognitionConstructor();
     if (!SpeechRecognitionCtor) {
       setRuntimeUnsupported(true);
-      setErrorMsg(
-        lang === "hi"
-          ? "इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है। कृपया नीचे टाइप करें।"
-          : lang === "bn"
-          ? "এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। অনুগ্রহ করে নিচে টাইপ করুন।"
-          : "Voice recognition is not supported in this browser. Please type your message below."
-      );
+      setErrorMsg(t(UI_TEXT.voice.errUnsupported, lang));
       return;
     }
 
@@ -70,39 +106,57 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
       stopVoice();
       const recognition = new SpeechRecognitionCtor();
       recognition.lang = LANGUAGE_META[lang].speechCode;
-      recognition.interimResults = false;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
       recognition.continuous = false;
 
       recognition.onresult = (event) => {
-        setStatus("processing");
-        const transcript = event.results?.[0]?.[0]?.transcript?.trim() || "";
-        if (transcript) {
-          if (onTranscript) {
-            onTranscript(transcript);
+        let finalText = "";
+        let interimText = "";
+        for (let i = 0; i < event.results.length; i += 1) {
+          const result = event.results[i];
+          const text = result?.[0]?.transcript || "";
+          if (result.isFinal) {
+            finalText += ` ${text}`;
           } else {
-            sendMessage(transcript);
+            interimText += ` ${text}`;
           }
-        } else {
-          setErrorMsg("Could not hear clearly. Please try again or type below.");
         }
-        setStatus("idle");
+
+        if (interimText.trim()) {
+          setInterimTranscript(interimText.trim());
+        }
+
+        if (finalText.trim()) {
+          setStatus("processing");
+          setInterimTranscript("");
+          if (!abortedRef.current) {
+            submitTranscript(finalText);
+          }
+          setStatus("idle");
+        }
       };
 
       recognition.onerror = (event) => {
         setStatus("idle");
-        if (event.error === "not-allowed") {
-          setErrorMsg(
-            "Microphone permission was denied. Please allow microphone access or type your message below."
-          );
+        setInterimTranscript("");
+        if (abortedRef.current) return;
+
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setErrorMsg(t(UI_TEXT.voice.errDenied, lang));
         } else if (event.error === "no-speech") {
-          setErrorMsg("No speech detected. Tap the microphone and speak clearly, or type below.");
-        } else {
-          setErrorMsg(`Voice recognition failed (${event.error}). Please type your message below.`);
+          setErrorMsg(t(UI_TEXT.voice.errNoSpeech, lang));
+        } else if (event.error === "network") {
+          setErrorMsg(t(UI_TEXT.voice.errNetwork, lang));
+        } else if (event.error === "audio-capture") {
+          setErrorMsg(t(UI_TEXT.voice.errNoAudio, lang));
+        } else if (event.error !== "aborted") {
+          setErrorMsg(t(UI_TEXT.voice.errUnclear, lang));
         }
       };
 
       recognition.onend = () => {
+        setInterimTranscript("");
         setStatus((prev) => (prev === "listening" ? "idle" : prev));
       };
 
@@ -111,20 +165,64 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
       recognition.start();
     } catch {
       setStatus("idle");
-      setErrorMsg("Could not start microphone. Please type your message below.");
-      showToast("Microphone unavailable", "You can type your question anytime.", "warning");
+      setInterimTranscript("");
+      setErrorMsg(t(UI_TEXT.voice.errStart, lang));
+      showToast(t(UI_TEXT.voice.errStart, lang), undefined, "warning");
     }
-  };
+  }, [lang, showToast, stopVoice, submitTranscript]);
+
+  const stopListening = useCallback(() => {
+    recognitionRef.current?.stop();
+    setStatus("idle");
+  }, []);
+
+  const cancelListening = useCallback(() => {
+    abortedRef.current = true;
+    recognitionRef.current?.abort();
+    setInterimTranscript("");
+    setStatus("idle");
+  }, []);
+
+  const handleToggleListening = useCallback(() => {
+    if (status === "listening") {
+      stopListening();
+    } else {
+      startListening();
+    }
+  }, [startListening, status, stopListening]);
+
+  // Hands-free conversational loop: re-arm mic automatically after TTS completes
+  useEffect(() => {
+    if (speechEndTick === lastHandledEndTickRef.current) return;
+    lastHandledEndTickRef.current = speechEndTick;
+    if (!handsFree || !autoSpeak || !speechSupported || status !== "idle") return;
+
+    const timer = setTimeout(() => {
+      startListening();
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [autoSpeak, handsFree, speechEndTick, speechSupported, startListening, status]);
+
+  // Keyboard shortcuts: Alt+M toggles mic, Escape cancels active listening
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        handleToggleListening();
+      } else if (e.key === "Escape" && status === "listening") {
+        e.preventDefault();
+        cancelListening();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [cancelListening, handleToggleListening, status]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!textInput.trim()) return;
     setErrorMsg(null);
-    if (onTranscript) {
-      onTranscript(textInput.trim());
-    } else {
-      sendMessage(textInput.trim());
-    }
+    submitTranscript(textInput);
     setTextInput("");
   };
 
@@ -133,13 +231,7 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
       {!speechSupported && (
         <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
           <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-          <span>
-            {lang === "hi"
-              ? "आपका ब्राउज़र Web Speech API का समर्थन नहीं करता। आप नीचे टाइप करके बात कर सकते हैं।"
-              : lang === "bn"
-              ? "আপনার ব্রাউজার Web Speech API সমর্থন করে না। আপনি নিচে টাইপ করে কথা বলতে পারেন।"
-              : "Browser voice recognition is unsupported here (works best in Chrome/Edge). You can type below."}
-          </span>
+          <span>{t(UI_TEXT.voice.errUnsupported, lang)}</span>
         </div>
       )}
 
@@ -150,6 +242,29 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
         >
           <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {/* Live Streaming Interim Captions */}
+      {status === "listening" && interimTranscript && (
+        <div
+          aria-live="polite"
+          className="flex items-center justify-between gap-2 rounded-xl bg-indigo-50/90 border border-indigo-200 px-3 py-2 text-xs text-indigo-950"
+        >
+          <p className="truncate">
+            <span className="font-bold text-indigo-700 mr-1.5">
+              {t(UI_TEXT.voice.hearingLive, lang)}
+            </span>
+            <span className="italic">&ldquo;{interimTranscript}&rdquo;</span>
+          </p>
+          <button
+            type="button"
+            onClick={cancelListening}
+            className="inline-flex items-center gap-1 rounded-lg bg-white border border-indigo-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 shrink-0"
+          >
+            <X className="w-3 h-3" />
+            {t(UI_TEXT.voice.cancelListening, lang)}
+          </button>
         </div>
       )}
 
@@ -179,8 +294,12 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
           <button
             type="button"
             onClick={handleToggleListening}
-            aria-label={status === "listening" ? "Stop listening" : "Start voice input"}
-            className={`relative z-10 flex items-center justify-center rounded-full shadow-lg transition-transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-300 ${
+            aria-label={
+              status === "listening"
+                ? t(UI_TEXT.voice.stopMicLabel, lang)
+                : t(UI_TEXT.voice.startMicLabel, lang)
+            }
+            className={`relative z-10 flex items-center justify-center rounded-full shadow-lg transition-transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-300 cursor-pointer ${
               compact ? "w-12 h-12" : "w-14 h-14"
             } ${
               status === "listening"
@@ -216,7 +335,8 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-2">
+      {/* Live Status + Hands-Free + Speed Controls */}
+      <div className="flex flex-wrap items-center justify-center gap-1.5" aria-live="polite">
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
             status === "listening"
@@ -242,22 +362,51 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
           {status === "listening"
             ? t(UI_TEXT.hero.listeningBtn, lang)
             : status === "processing"
-            ? "Processing speech..."
+            ? t(UI_TEXT.voice.processingStatus, lang)
             : isSpeaking
-            ? "Speaking response..."
-            : `Idle • Tap mic to speak (${LANGUAGE_META[lang].nativeName})`}
+            ? t(UI_TEXT.voice.speakingStatus, lang)
+            : `${t(UI_TEXT.voice.idleHint, lang)} (${LANGUAGE_META[lang].nativeName})`}
         </span>
 
         {isSpeaking && (
           <button
             type="button"
             onClick={stopVoice}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition cursor-pointer"
           >
             <Square className="w-2.5 h-2.5 fill-rose-600" />
             {t(UI_TEXT.common.stopVoice, lang)}
           </button>
         )}
+
+        {speechSupported && (
+          <button
+            type="button"
+            onClick={() => setHandsFree(!handsFree)}
+            aria-pressed={handsFree}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+              handsFree
+                ? "bg-violet-100 border-violet-300 text-violet-900"
+                : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            <Sparkles className="w-2.5 h-2.5" />
+            {handsFree ? t(UI_TEXT.voice.handsFreeOn, lang) : t(UI_TEXT.voice.handsFreeOff, lang)}
+          </button>
+        )}
+
+        <select
+          aria-label="Voice speech rate"
+          value={speechRate}
+          onChange={(e) => setSpeechRate(Number(e.target.value) as 0.85 | 1 | 1.15)}
+          className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        >
+          {SPEED_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {t(UI_TEXT.voice[opt.labelKey], lang)}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Text Fallback Input + Auto-speak Toggle */}
@@ -268,9 +417,9 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
             if (autoSpeak) stopVoice();
             setAutoSpeak(!autoSpeak);
           }}
-          title={autoSpeak ? "Auto-speak is ON" : "Auto-speak is OFF"}
-          aria-label={autoSpeak ? "Turn off spoken responses" : "Turn on spoken responses"}
-          className={`p-2.5 rounded-xl border transition focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+          title={autoSpeak ? t(UI_TEXT.voice.autoSpeakOn, lang) : t(UI_TEXT.voice.autoSpeakOff, lang)}
+          aria-label={autoSpeak ? t(UI_TEXT.voice.autoSpeakOn, lang) : t(UI_TEXT.voice.autoSpeakOff, lang)}
+          className={`p-2.5 rounded-xl border transition focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer ${
             autoSpeak
               ? "bg-indigo-50 border-indigo-200 text-indigo-700"
               : "bg-slate-50 border-slate-200 text-slate-400"
@@ -284,14 +433,14 @@ export function VoiceControls({ compact = false, onTranscript }: VoiceControlsPr
           value={textInput}
           onChange={(e) => setTextInput(e.target.value)}
           placeholder={t(UI_TEXT.common.typePlaceholder, lang)}
-          aria-label="Type your message to FormSaathi"
+          aria-label={t(UI_TEXT.common.typePlaceholder, lang)}
           className="flex-1 min-w-0 rounded-xl border border-indigo-100 bg-white px-3.5 py-2.5 text-sm text-indigo-950 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
 
         <button
           type="submit"
           aria-label={t(UI_TEXT.common.send, lang)}
-          className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="p-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
         >
           <Send className="w-4 h-4" />
         </button>
