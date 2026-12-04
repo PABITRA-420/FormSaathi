@@ -47,23 +47,23 @@ export default function DocumentsPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="rounded-3xl bg-gradient-to-r from-indigo-50 via-white to-violet-50 border border-indigo-100 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-xs">
+      <div className="rounded-2xl bg-[#faf9f6] border border-stone-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-xs">
         <div className="space-y-2 flex-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-indigo-950">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-950">
             {t(UI_TEXT.nav.documents, lang)}
           </h1>
           <p className="text-sm text-slate-600">
             {t(UI_TEXT.documents.subtitle, lang)}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <div className="rounded-2xl bg-white border border-indigo-100 px-4 py-2 text-xs font-bold text-indigo-950 shadow-xs">
+            <div className="rounded-2xl bg-white border border-stone-200 px-4 py-2 text-xs font-bold text-zinc-950 shadow-xs">
               {t(UI_TEXT.documents.overallReadiness, lang)}{" "}
-              <span className="text-indigo-600 text-sm">{docProgress}%</span>
+              <span className="text-teal-700 text-sm">{docProgress}%</span>
             </div>
             <button
               type="button"
               onClick={resetChecklist}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-indigo-100 text-xs font-semibold text-slate-700 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-stone-200 text-xs font-semibold text-slate-700 transition"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               {t(UI_TEXT.documents.resetChecklist, lang)}
@@ -71,7 +71,7 @@ export default function DocumentsPage() {
           </div>
         </div>
 
-        <div className="relative w-full sm:w-44 h-28 rounded-2xl overflow-hidden border border-indigo-100 shrink-0">
+        <div className="relative w-full sm:w-44 h-28 rounded-2xl overflow-hidden border border-stone-200 shrink-0">
           <Image
             src="/assets/document-prep.jpg"
             alt="Organized scholarship documents and checklist"
@@ -91,10 +91,10 @@ export default function DocumentsPage() {
       </div>
 
       {/* Scholarship Selector */}
-      <div className="rounded-3xl bg-white border border-indigo-100 p-5 shadow-xs space-y-3">
+      <div className="rounded-2xl bg-white border border-stone-200 p-5 shadow-xs space-y-3">
         <label
           htmlFor="doc-scholarship-select"
-          className="block text-xs font-bold text-indigo-950"
+          className="block text-xs font-bold text-zinc-950"
         >
           {t(UI_TEXT.documents.selectScholarship, lang)}
         </label>
@@ -102,7 +102,7 @@ export default function DocumentsPage() {
           id="doc-scholarship-select"
           value={selectedId}
           onChange={(e) => setSelectedId(e.target.value)}
-          className="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-4 py-2.5 text-sm font-semibold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full rounded-xl border border-stone-200 bg-[#faf9f6] px-4 py-2.5 text-sm font-semibold text-zinc-950 focus:outline-none focus:ring-2 focus:ring-teal-600"
         >
           {SCHOLARSHIPS.map((s) => (
             <option key={s.id} value={s.id}>
@@ -117,11 +117,11 @@ export default function DocumentsPage() {
             <span>
               {tf(UI_TEXT.documents.docsReadyOfTotal, lang, { completed: completedCount, total: totalCount })}
             </span>
-            <span className="text-indigo-700 font-bold">{pct}%</span>
+            <span className="text-teal-700 font-bold">{pct}%</span>
           </div>
-          <div className="w-full h-2.5 rounded-full bg-indigo-100 overflow-hidden">
+          <div className="w-full h-2.5 rounded-full bg-stone-100 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-indigo-600 transition-all duration-300"
+              className="h-full rounded-full bg-teal-600 transition-all duration-300"
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -138,10 +138,10 @@ export default function DocumentsPage() {
               key={doc.id}
               type="button"
               onClick={() => handleToggle(doc.id, label)}
-              className={`w-full text-left rounded-2xl border p-4 sm:p-5 transition flex items-start gap-4 focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+              className={`w-full text-left rounded-2xl border p-4 sm:p-5 transition flex items-start gap-4 focus:outline-none focus:ring-2 focus:ring-teal-600 ${
                 isDone
                   ? "bg-emerald-50/60 border-emerald-200"
-                  : "bg-white border-indigo-100 hover:border-indigo-200 shadow-xs"
+                  : "bg-white border-stone-200 hover:border-stone-200 shadow-xs"
               }`}
             >
               {isDone ? (
@@ -153,7 +153,7 @@ export default function DocumentsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`font-bold text-sm sm:text-base ${
-                      isDone ? "line-through text-emerald-900" : "text-indigo-950"
+                      isDone ? "line-through text-emerald-900" : "text-zinc-950"
                     }`}
                   >
                     {label}
@@ -161,7 +161,7 @@ export default function DocumentsPage() {
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       doc.required
-                        ? "bg-indigo-100 text-indigo-800"
+                        ? "bg-stone-100 text-teal-800"
                         : "bg-slate-100 text-slate-600"
                     }`}
                   >
@@ -169,7 +169,7 @@ export default function DocumentsPage() {
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 mt-1 flex items-start gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
+                  <FileText className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
                   <span>{t(doc.tip, lang)}</span>
                 </p>
               </div>

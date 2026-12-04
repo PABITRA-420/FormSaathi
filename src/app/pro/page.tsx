@@ -9,7 +9,6 @@ import {
   FileText,
   Lock,
   Printer,
-  Sparkles,
   UserCheck,
   Zap,
 } from "lucide-react";
@@ -79,7 +78,7 @@ export default function ProStudioPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* Header */}
-      <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white p-6 sm:p-8 shadow-lg">
+      <section className="rounded-2xl bg-[#141413] border border-zinc-800 text-white p-6 sm:p-8 shadow-lg">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-300/30 px-3 py-1 text-xs font-bold text-amber-200">
@@ -91,7 +90,7 @@ export default function ProStudioPage() {
                 ? t(UI_TEXT.pro.unlockedTitle, lang)
                 : t(UI_TEXT.pro.upgradeTitle, lang)}
             </h1>
-            <p className="text-sm text-indigo-100 leading-relaxed">
+            <p className="text-sm text-zinc-300 leading-relaxed">
               {t(UI_TEXT.pro.subtitle, lang)}
             </p>
           </div>
@@ -101,7 +100,7 @@ export default function ProStudioPage() {
               className={`px-3 py-1 rounded-full text-xs font-bold ${
                 isPro
                   ? "bg-emerald-400/20 text-emerald-200 border border-emerald-300/30"
-                  : "bg-white/10 text-indigo-100 border border-white/20"
+                  : "bg-white/10 text-zinc-200 border border-white/20"
               }`}
             >
               {t(UI_TEXT.pro.currentPlanLabel, lang)} {isPro ? t(UI_TEXT.pro.proActive, lang) : t(UI_TEXT.pro.freePlan, lang)}
@@ -134,7 +133,7 @@ export default function ProStudioPage() {
 
       {/* Free vs Pro Comparison */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-3xl bg-white border border-slate-200 p-5 space-y-3">
+        <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-extrabold text-slate-900">{t(UI_TEXT.pro.freeForever, lang)}</h2>
             <span className="text-sm font-bold text-slate-600">₹0</span>
@@ -155,25 +154,25 @@ export default function ProStudioPage() {
           </ul>
         </div>
 
-        <div className="rounded-3xl bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-200 p-5 space-y-3">
+        <div className="rounded-2xl bg-[#faf9f6] border border-stone-200 p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-indigo-950 flex items-center gap-1.5">
+            <h2 className="text-base font-extrabold text-zinc-950 flex items-center gap-1.5">
               <Crown className="w-4 h-4 text-amber-600" />
               FormSaathi Pro
             </h2>
-            <span className="text-sm font-extrabold text-indigo-700">₹199 / year</span>
+            <span className="text-sm font-extrabold text-teal-700">₹199 / year</span>
           </div>
-          <ul className="space-y-2 text-xs text-indigo-950/90">
+          <ul className="space-y-2 text-xs text-zinc-900">
             <li className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0" />
               SOP &amp; Financial-Need Statement Studio (EN / HI / BN)
             </li>
             <li className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0" />
               1-Click Browser Photo &amp; Scan Auto-Compressor (on /documents)
             </li>
             <li className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0" />
               Helpdesk Pro: Café/College Branding, Shift History &amp; Batch CSV
             </li>
           </ul>
@@ -181,11 +180,11 @@ export default function ProStudioPage() {
       </section>
 
       {/* Pro Tool 1: SOP & Financial-Need Statement Studio */}
-      <section className="rounded-3xl bg-white border border-indigo-100 p-6 shadow-xs space-y-4">
+      <section className="rounded-2xl bg-white border border-stone-200 p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-extrabold text-indigo-950 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-indigo-600" />
+            <h2 className="text-lg font-extrabold text-zinc-950 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-teal-700" />
               {t(UI_TEXT.pro.sopTitle, lang)}
             </h2>
             <p className="text-xs text-slate-500">
@@ -211,58 +210,58 @@ export default function ProStudioPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-6 space-y-3">
               <div>
-                <label className="block text-xs font-bold text-indigo-950 mb-1">
+                <label className="block text-xs font-bold text-zinc-950 mb-1">
                   {t(UI_TEXT.pro.targetScheme, lang)}
                 </label>
                 <input
                   type="text"
                   value={schemeName}
                   onChange={(e) => setSchemeName(e.target.value)}
-                  className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-indigo-950 mb-1">
+                <label className="block text-xs font-bold text-zinc-950 mb-1">
                   {t(UI_TEXT.pro.achievement, lang)}
                 </label>
                 <textarea
                   rows={2}
                   value={achievement}
                   onChange={(e) => setAchievement(e.target.value)}
-                  className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-indigo-950 mb-1">
+                <label className="block text-xs font-bold text-zinc-950 mb-1">
                   {t(UI_TEXT.pro.financialContext, lang)}
                 </label>
                 <textarea
                   rows={2}
                   value={financialContext}
                   onChange={(e) => setFinancialContext(e.target.value)}
-                  className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-indigo-950 mb-1">
+                  <label className="block text-xs font-bold text-zinc-950 mb-1">
                     {t(UI_TEXT.pro.careerGoal, lang)}
                   </label>
                   <input
                     type="text"
                     value={careerGoal}
                     onChange={(e) => setCareerGoal(e.target.value)}
-                    className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-indigo-950 mb-1">
+                  <label className="block text-xs font-bold text-zinc-950 mb-1">
                     {t(UI_TEXT.pro.outputLanguage, lang)}
                   </label>
                   <select
                     value={sopLang}
                     onChange={(e) => setSopLang(e.target.value as "en" | "hi" | "bn")}
-                    className="w-full rounded-xl border border-indigo-200 px-3 py-2 text-xs bg-white"
+                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs bg-white"
                   >
                     <option value="en">English</option>
                     <option value="hi">हिन्दी (Hindi)</option>
@@ -272,10 +271,10 @@ export default function ProStudioPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 flex flex-col justify-between rounded-2xl bg-indigo-50/50 border border-indigo-100 p-4 space-y-3">
+            <div className="lg:col-span-6 flex flex-col justify-between rounded-2xl bg-stone-50 border border-stone-200 p-4 space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-indigo-950">{t(UI_TEXT.pro.generatedDraft, lang)}</span>
-                <span className="font-semibold text-indigo-700">{tf(UI_TEXT.pro.wordsCount, lang, { count: wordCount })}</span>
+                <span className="font-bold text-zinc-950">{t(UI_TEXT.pro.generatedDraft, lang)}</span>
+                <span className="font-semibold text-teal-700">{tf(UI_TEXT.pro.wordsCount, lang, { count: wordCount })}</span>
               </div>
               <pre className="whitespace-pre-wrap font-sans text-xs text-slate-800 leading-relaxed flex-1">
                 {generatedSop}
@@ -283,7 +282,7 @@ export default function ProStudioPage() {
               <button
                 type="button"
                 onClick={() => void handleCopySop()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-900 hover:bg-teal-800 px-4 py-2 text-xs font-bold text-white cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
                 {t(UI_TEXT.pro.copyStatement, lang)}
@@ -294,11 +293,11 @@ export default function ProStudioPage() {
       </section>
 
       {/* Pro Tool 2: Fresher Resume & Skill-Gap Snapshot */}
-      <section className="rounded-3xl bg-white border border-indigo-100 p-6 shadow-xs space-y-4">
+      <section className="rounded-2xl bg-white border border-stone-200 p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-extrabold text-indigo-950 flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-indigo-600" />
+            <h2 className="text-lg font-extrabold text-zinc-950 flex items-center gap-2">
+              <UserCheck className="w-5 h-5 text-teal-700" />
               {t(UI_TEXT.pro.resumeTitle, lang)}
             </h2>
             <p className="text-xs text-slate-500">
@@ -344,24 +343,24 @@ export default function ProStudioPage() {
               </div>
               <div className="text-xs space-y-1.5 pt-1">
                 <p>
-                  <strong className="text-indigo-950">{t(UI_TEXT.pro.skills, lang)}</strong>{" "}
+                  <strong className="text-zinc-950">{t(UI_TEXT.pro.skills, lang)}</strong>{" "}
                   {profile.skills || "Add your skills in My Profile to populate this resume."}
                 </p>
                 <p>
-                  <strong className="text-indigo-950">{t(UI_TEXT.pro.targetRoles, lang)}</strong>{" "}
+                  <strong className="text-zinc-950">{t(UI_TEXT.pro.targetRoles, lang)}</strong>{" "}
                   {profile.preferredCategories?.join(", ") || "Internships, Entry-Level Roles, Research"}
                 </p>
                 <Link
                   href="/profile"
-                  className="inline-block text-indigo-600 font-bold hover:underline pt-1"
+                  className="inline-block text-teal-700 font-bold hover:underline pt-1"
                 >
                   {t(UI_TEXT.pro.editProfile, lang)}
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-5 rounded-2xl bg-violet-50/60 border border-violet-100 p-4 space-y-2.5">
-              <p className="text-xs font-bold text-violet-950">
+            <div className="lg:col-span-5 rounded-2xl bg-teal-50/60 border border-stone-200 p-4 space-y-2.5">
+              <p className="text-xs font-bold text-zinc-950">
                 {tf(UI_TEXT.pro.recommendedSkills, lang, { branch: profile.branch || "Your Branch" })}
               </p>
               <ul className="space-y-1.5 text-xs">

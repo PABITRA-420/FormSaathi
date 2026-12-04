@@ -6,7 +6,7 @@ import {
   CheckCircle2,
   ArrowLeft,
   ArrowRight,
-  Sparkles,
+  BadgeCheck,
   ExternalLink,
   Clock,
   ShieldCheck,
@@ -177,12 +177,12 @@ export default function EligibilityPage() {
   if (!user) {
     return (
       <div className="max-w-xl mx-auto py-8">
-        <div className="rounded-3xl bg-white border border-indigo-100 shadow-sm p-8 text-center space-y-5">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto border border-indigo-100">
+        <div className="rounded-2xl bg-white border border-stone-200 shadow-sm p-8 text-center space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center mx-auto border border-stone-200">
             <Lock className="w-7 h-7" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-extrabold text-indigo-950">
+            <h1 className="text-2xl font-extrabold text-zinc-950">
               {t(UI_TEXT.eligibility.signInTitle, lang)}
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
@@ -192,7 +192,7 @@ export default function EligibilityPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
               href="/login?next=/eligibility"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 px-6 py-3 text-sm font-bold text-white shadow-md"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 hover:bg-teal-800 px-6 py-3 text-sm font-bold text-white shadow-md"
             >
               <LogIn className="w-4 h-4" />
               {t(UI_TEXT.eligibility.signInBtn, lang)}
@@ -213,11 +213,11 @@ export default function EligibilityPage() {
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700 mb-1.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-stone-200 px-3 py-1 text-xs font-bold text-teal-700 mb-1.5">
             <Clock className="w-3.5 h-3.5" />
             {t(UI_TEXT.eligibility.badge, lang)}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-indigo-950">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-950">
             {t(UI_TEXT.nav.eligibility, lang)}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
@@ -227,26 +227,26 @@ export default function EligibilityPage() {
       </div>
 
       {/* Progress Bar */}
-      <div className="rounded-2xl bg-white border border-indigo-100 p-4 shadow-xs">
-        <div className="flex items-center justify-between text-xs font-bold text-indigo-950 mb-2">
+      <div className="rounded-2xl bg-white border border-stone-200 p-4 shadow-xs">
+        <div className="flex items-center justify-between text-xs font-bold text-zinc-950 mb-2">
           <span>
             {completed
               ? t(UI_TEXT.eligibility.assessmentComplete, lang)
               : tf(UI_TEXT.eligibility.stepOf, lang, { step: step + 1, total: steps.length })}
           </span>
-          <span className="text-indigo-600">{progressPct}%</span>
+          <span className="text-teal-700">{progressPct}%</span>
         </div>
-        <div className="w-full h-2.5 rounded-full bg-indigo-100 overflow-hidden">
+        <div className="w-full h-2.5 rounded-full bg-stone-100 overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-all duration-300"
+            className="h-full rounded-full bg-zinc-900 hover:bg-teal-800 transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
       </div>
 
       {!completed ? (
-        <section className="rounded-3xl bg-white border border-indigo-100 shadow-sm p-6 sm:p-8 space-y-6">
-          <h2 className="text-lg sm:text-xl font-bold text-indigo-950">
+        <section className="rounded-2xl bg-white border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+          <h2 className="text-lg sm:text-xl font-bold text-zinc-950">
             {currentStep.question}
           </h2>
 
@@ -258,10 +258,10 @@ export default function EligibilityPage() {
                   key={opt}
                   type="button"
                   onClick={() => handleSelectOption(opt)}
-                  className={`p-3.5 rounded-2xl border text-left text-sm font-semibold transition flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-indigo-400 cursor-pointer ${
+                  className={`p-3.5 rounded-2xl border text-left text-sm font-semibold transition flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer ${
                     selected
-                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-transparent shadow-md"
-                      : "bg-indigo-50/50 hover:bg-indigo-100/70 text-indigo-950 border-indigo-100"
+                      ? "bg-zinc-900 hover:bg-teal-800 text-white border-transparent shadow-md"
+                      : "bg-stone-50 hover:bg-stone-100 text-zinc-950 border-stone-200"
                   }`}
                 >
                   <span>{opt}</span>
@@ -287,7 +287,7 @@ export default function EligibilityPage() {
                 type="button"
                 disabled={!draft[currentStep.key]}
                 onClick={() => setStep((s) => s + 1)}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-teal-800 disabled:opacity-40 text-white text-sm font-bold shadow-sm cursor-pointer"
               >
                 {t(UI_TEXT.eligibility.next, lang)}
                 <ArrowRight className="w-4 h-4" />
@@ -297,9 +297,9 @@ export default function EligibilityPage() {
                 type="button"
                 disabled={!draft[currentStep.key]}
                 onClick={handleFinish}
-                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-40 text-white text-sm font-bold shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-sm font-bold shadow-sm cursor-pointer"
               >
-                <Sparkles className="w-4 h-4" />
+                <BadgeCheck className="w-4 h-4" />
                 {t(UI_TEXT.eligibility.seeMatches, lang)}
               </button>
             )}
@@ -307,9 +307,9 @@ export default function EligibilityPage() {
         </section>
       ) : (
         <section className="space-y-5">
-          <div className="rounded-3xl bg-gradient-to-r from-emerald-50 to-indigo-50 border border-emerald-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl bg-teal-50/70 border border-emerald-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-extrabold text-indigo-950">
+              <h2 className="text-lg font-extrabold text-zinc-950">
                 {loadingLive
                   ? t(UI_TEXT.eligibility.checkingLive, lang)
                   : tf(UI_TEXT.eligibility.matchedCount, lang, { count: evaluatedLive.length })}
@@ -343,7 +343,7 @@ export default function EligibilityPage() {
                   setCompleted(false);
                   setStep(0);
                 }}
-                className="px-4 py-2 rounded-xl bg-white border border-indigo-200 text-xs font-bold text-indigo-800 hover:bg-indigo-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold text-teal-800 hover:bg-stone-100 cursor-pointer"
               >
                 {t(UI_TEXT.eligibility.recheck, lang)}
               </button>
@@ -366,12 +366,12 @@ export default function EligibilityPage() {
                   return (
                     <div
                       key={sch.id}
-                      className="rounded-2xl bg-white border border-indigo-100 p-5 space-y-3 shadow-xs"
+                      className="rounded-2xl bg-white border border-stone-200 p-5 space-y-3 shadow-xs"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-teal-800">
                               {sch.dataSourceType}
                             </span>
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
@@ -398,7 +398,7 @@ export default function EligibilityPage() {
                               </Link>
                             )}
                           </div>
-                          <h4 className="font-bold text-base text-indigo-950">
+                          <h4 className="font-bold text-base text-zinc-950">
                             {sch.title}
                           </h4>
                           <p className="text-xs text-slate-500">{sch.provider}</p>
@@ -409,7 +409,7 @@ export default function EligibilityPage() {
                             href={sch.applicationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold shrink-0 self-start"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-teal-800 text-white text-xs font-bold shrink-0 self-start"
                           >
                             {t(UI_TEXT.eligibility.officialPortal, lang)}
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -419,15 +419,15 @@ export default function EligibilityPage() {
 
                       <ul className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-1 text-xs text-slate-700">
                         <li>
-                          <strong className="text-indigo-950">{t(UI_TEXT.eligibility.howMuch, lang)}</strong>{" "}
+                          <strong className="text-zinc-950">{t(UI_TEXT.eligibility.howMuch, lang)}</strong>{" "}
                           {summary3.howMuch}
                         </li>
                         <li>
-                          <strong className="text-indigo-950">{t(UI_TEXT.eligibility.whoQualifies, lang)}</strong>{" "}
+                          <strong className="text-zinc-950">{t(UI_TEXT.eligibility.whoQualifies, lang)}</strong>{" "}
                           {summary3.whoQualifies}
                         </li>
                         <li>
-                          <strong className="text-indigo-950">{t(UI_TEXT.eligibility.exactDocs, lang)}</strong>{" "}
+                          <strong className="text-zinc-950">{t(UI_TEXT.eligibility.exactDocs, lang)}</strong>{" "}
                           {summary3.exactDocs.join(", ")}
                         </li>
                       </ul>

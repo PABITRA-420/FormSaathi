@@ -28,11 +28,12 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
-  Sparkles,
   Trophy,
   Users,
   Wallet,
 } from "lucide-react";
+import { motion } from "motion/react";
+import { SPRING_SNAPPY } from "@/components/ui/Primitives";
 import { useApp } from "@/context/AppContext";
 import { downloadIcsFile, isValidIsoDate } from "@/lib/calendar";
 import {
@@ -127,8 +128,8 @@ function getMatchBadge(status: RankedUnifiedOpportunity["match"]["status"]) {
     case "needs_information":
       return {
         label: "Complete Profile",
-        cls: "bg-indigo-50 text-indigo-700 border-indigo-200",
-        barCls: "bg-indigo-500",
+        cls: "bg-teal-50 text-teal-700 border-stone-200",
+        barCls: "bg-teal-500",
       };
     case "ineligible":
       return {
@@ -150,7 +151,7 @@ function getCategoryMeta(cat: UnifiedCategory) {
     case "scholarship":
       return {
         icon: GraduationCap,
-        iconBox: "bg-indigo-50 text-indigo-600 border-indigo-100",
+        iconBox: "bg-teal-50 text-teal-700 border-stone-200",
       };
     case "hackathon":
     case "competition":
@@ -162,7 +163,7 @@ function getCategoryMeta(cat: UnifiedCategory) {
     case "fellowship":
       return {
         icon: Users,
-        iconBox: "bg-violet-50 text-violet-600 border-violet-100",
+        iconBox: "bg-teal-50 text-teal-700 border-stone-200",
       };
     case "research":
       return {
@@ -425,20 +426,17 @@ function RecommendationsContent() {
   return (
     <div className="space-y-6">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-6 sm:p-8 text-white shadow-lg shadow-indigo-950/15">
-        <div className="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-        <div className="absolute -left-10 -bottom-14 w-48 h-48 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none" />
-
+      <section className="relative overflow-hidden rounded-2xl bg-[#141413] border border-zinc-800 p-6 sm:p-8 text-white shadow-sm">
         <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm px-3 py-1 text-xs font-semibold text-indigo-50 border border-white/20">
-              <Sparkles className="w-3.5 h-3.5" />
-              Unified Opportunity Intelligence Engine
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1 text-xs font-semibold text-teal-300 border border-white/[0.12]">
+              <Layers className="w-3.5 h-3.5" />
+              Matched Opportunity Catalog
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
               For You{profile.name ? `, ${profile.name.split(" ")[0]}` : ""}
             </h1>
-            <p className="text-sm text-indigo-100 leading-relaxed">
+            <p className="text-sm text-zinc-300 leading-relaxed">
               Personalised matches across scholarships, internships, jobs, hackathons, fellowships, and student leadership — ranked for your profile.
             </p>
           </div>
@@ -448,7 +446,7 @@ function RecommendationsContent() {
               type="button"
               onClick={() => void handleRefresh()}
               disabled={refreshing}
-              className="inline-flex items-center gap-2 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50 transition cursor-pointer"
             >
               <RefreshCw
                 className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
@@ -457,9 +455,9 @@ function RecommendationsContent() {
             </button>
             <Link
               href="/opportunities?category=scholarship"
-              className="inline-flex items-center gap-2 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 px-4 py-2.5 text-sm font-bold shadow-sm transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-white text-zinc-950 hover:bg-stone-100 px-4 py-2.5 text-sm font-semibold shadow-2xs transition"
             >
-              <Compass className="w-4 h-4" />
+              <Compass className="w-4 h-4 text-teal-700" />
               Browse Directories
             </Link>
           </div>
@@ -467,19 +465,19 @@ function RecommendationsContent() {
 
         {/* Profile Readiness Strip inside Hero */}
         {readinessTips.length > 0 && (
-          <div className="relative mt-6 rounded-2xl bg-white/12 backdrop-blur-sm border border-white/20 p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative mt-6 rounded-xl bg-white/[0.06] border border-white/[0.1] p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start sm:items-center gap-3">
-              <div className="px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-300/30 text-amber-100 text-xs font-bold shrink-0">
+              <div className="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-200 text-xs font-bold shrink-0 tabular-nums">
                 {profileCompleteness}% Ready
               </div>
-              <p className="text-xs sm:text-sm text-indigo-50">
-                <span className="font-semibold">Sharpen your matches:</span>{" "}
+              <p className="text-xs sm:text-sm text-zinc-200">
+                <span className="font-semibold text-white">Sharpen your matches:</span>{" "}
                 {readinessTips[0].tip}
               </p>
             </div>
             <Link
               href="/profile"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-indigo-950 px-3.5 py-1.5 text-xs font-bold shrink-0 self-start sm:self-auto transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 px-3.5 py-1.5 text-xs font-bold shrink-0 self-start sm:self-auto transition"
             >
               Update Profile
               <ArrowRight className="w-3.5 h-3.5" />
@@ -490,7 +488,7 @@ function RecommendationsContent() {
 
       {/* KPI Cards */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <div className="rounded-2xl border border-indigo-100 bg-white p-4 shadow-xs flex items-start justify-between gap-3">
+        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-slate-500">Total Unified</p>
             <p className="text-2xl font-extrabold text-slate-900 mt-1">
@@ -502,7 +500,7 @@ function RecommendationsContent() {
                 : "Across all categories"}
             </p>
           </div>
-          <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
             <Layers className="w-4.5 h-4.5" />
           </div>
         </div>
@@ -535,25 +533,25 @@ function RecommendationsContent() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-xs flex items-start justify-between gap-3">
+        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-slate-500">Saved & Tracked</p>
-            <p className="text-2xl font-extrabold text-violet-700 mt-1">
+            <p className="text-2xl font-extrabold text-teal-700 mt-1">
               {kpis.savedCount} <span className="text-slate-300 font-normal">/</span> {kpis.trackedCount}
             </p>
             <p className="text-[11px] text-slate-500 mt-1">Saved / status tracked</p>
           </div>
-          <div className="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
             <BookmarkCheck className="w-4.5 h-4.5" />
           </div>
         </div>
       </section>
 
       {/* Transparent Eligibility Disclaimer */}
-      <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 px-4 py-3 flex items-start gap-3">
-        <ShieldCheck className="w-4.5 h-4.5 text-indigo-600 shrink-0 mt-0.5" />
-        <p className="text-xs text-indigo-950/85 leading-relaxed">
-          <span className="font-semibold text-indigo-950">Preliminary Match Guidance:</span>{" "}
+      <div className="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 flex items-start gap-3">
+        <ShieldCheck className="w-4.5 h-4.5 text-teal-700 shrink-0 mt-0.5" />
+        <p className="text-xs text-zinc-800 leading-relaxed">
+          <span className="font-semibold text-zinc-950">Preliminary Match Guidance:</span>{" "}
           Match percentages and eligibility badges are indicative estimates based on your saved profile. Final eligibility, deadlines, stipends, and rules must always be verified on the official portal.
         </p>
       </div>
@@ -565,7 +563,7 @@ function RecommendationsContent() {
           </p>
           <Link
             href="/login?next=/recommendations"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 text-xs font-bold text-white shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 hover:bg-teal-800 px-3.5 py-2 text-xs font-bold text-white shrink-0 self-start sm:self-auto"
           >
             Sign In for Real Opportunities
           </Link>
@@ -582,8 +580,8 @@ function RecommendationsContent() {
         </div>
       )}
 
-      {/* Intelligent Section Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1.5">
+      {/* Section Tabs with Sliding Active Indicator */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5">
         {SECTION_TABS.map((sec) => {
           const active = activeSection === sec.key;
           return (
@@ -594,18 +592,25 @@ function RecommendationsContent() {
                 setActiveSection(sec.key);
                 setPage(1);
               }}
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer border ${
+              className={`relative shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer border ${
                 active
-                  ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white border-transparent shadow-sm shadow-indigo-500/20"
-                  : "bg-white text-slate-700 border-slate-200 hover:border-indigo-200 hover:bg-indigo-50/40"
+                  ? "text-white border-transparent"
+                  : "bg-white text-zinc-700 border-stone-200 hover:border-stone-300 hover:bg-stone-50"
               }`}
             >
-              <span>{sec.label}</span>
+              {active && (
+                <motion.span
+                  layoutId="rec-section-tab"
+                  transition={SPRING_SNAPPY}
+                  className="absolute inset-0 rounded-xl bg-zinc-900 shadow-2xs"
+                />
+              )}
+              <span className="relative z-10">{sec.label}</span>
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
                   active
                     ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-600"
+                    : "bg-stone-100 text-stone-600"
                 }`}
               >
                 {sectionCounts[sec.key]}
@@ -628,7 +633,7 @@ function RecommendationsContent() {
                 setPage(1);
               }}
               placeholder="Search title, company, skill, branch, state..."
-              className="w-full rounded-xl border border-slate-200 pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full rounded-xl border border-slate-200 pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-stone-1000"
             />
           </div>
 
@@ -640,7 +645,7 @@ function RecommendationsContent() {
                 setPage(1);
               }}
               aria-label="Filter by category"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="all">All Categories</option>
               {Object.entries(CATEGORY_LABELS).map(([k, label]) => (
@@ -659,7 +664,7 @@ function RecommendationsContent() {
                 setPage(1);
               }}
               aria-label="Filter by work mode"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="all">Any Mode</option>
               <option value="Remote">Remote</option>
@@ -678,7 +683,7 @@ function RecommendationsContent() {
                 setPage(1);
               }}
               aria-label="Sort recommendations"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
             >
               <option value="best_match">Sort: Best Match</option>
               <option value="deadline_soon">Sort: Closing Soon</option>
@@ -708,7 +713,7 @@ function RecommendationsContent() {
                 }}
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer transition ${
                   sourceFilter === opt.key
-                    ? "bg-indigo-100 text-indigo-800 font-semibold"
+                    ? "bg-stone-100 text-teal-800 font-semibold"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -736,7 +741,7 @@ function RecommendationsContent() {
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer border transition ${
                 savedOnly
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                  ? "bg-zinc-900 text-white border-zinc-900 shadow-xs"
                   : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
               }`}
             >
@@ -789,7 +794,7 @@ function RecommendationsContent() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset All Filters
@@ -829,7 +834,7 @@ function RecommendationsContent() {
               return (
                 <article
                   key={item.id}
-                  className="group rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs hover:border-indigo-200 hover:shadow-md transition-all"
+                  className="group rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs hover:border-stone-200 hover:shadow-md transition-all"
                 >
                   <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
                     <div className="flex items-start gap-3.5 flex-1 min-w-0">
@@ -873,7 +878,7 @@ function RecommendationsContent() {
 
                         {/* Title & Org */}
                         <div>
-                          <h2 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">
+                          <h2 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
                             {item.title}
                           </h2>
                           <p className="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
@@ -912,7 +917,7 @@ function RecommendationsContent() {
                                       url: item.applicationUrl || item.officialSourceUrl,
                                     })
                                   }
-                                  className="ml-1 inline-flex items-center gap-1 rounded-md bg-violet-50 hover:bg-violet-100 px-1.5 py-0.5 text-[11px] font-semibold text-violet-700 border border-violet-200 cursor-pointer"
+                                  className="ml-1 inline-flex items-center gap-1 rounded-md bg-teal-50 hover:bg-stone-100 px-1.5 py-0.5 text-[11px] font-semibold text-teal-700 border border-stone-200 cursor-pointer"
                                   title="Download calendar reminder (.ics)"
                                 >
                                   <CalendarPlus className="w-3 h-3" />
@@ -924,7 +929,7 @@ function RecommendationsContent() {
                         </div>
 
                         {/* Plain-language Match Summary */}
-                        <p className="text-xs sm:text-sm text-slate-700 bg-indigo-50/45 rounded-xl px-3.5 py-2 border border-indigo-100/70">
+                        <p className="text-xs sm:text-sm text-slate-700 bg-teal-50/45 rounded-xl px-3.5 py-2 border border-stone-200/70">
                           {item.match.summary}
                         </p>
                       </div>
@@ -947,13 +952,13 @@ function RecommendationsContent() {
                           }}
                           className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border cursor-pointer transition ${
                             isSaved
-                              ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                              ? "bg-teal-50 text-teal-700 border-stone-200"
                               : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                           }`}
                         >
                           <Bookmark
                             className={`w-3.5 h-3.5 ${
-                              isSaved ? "fill-indigo-600" : ""
+                              isSaved ? "fill-teal-700 text-teal-700" : ""
                             }`}
                           />
                           {isSaved ? "Saved" : "Save"}
@@ -968,7 +973,7 @@ function RecommendationsContent() {
                             }
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 hover:bg-teal-800 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition"
                           >
                             Official Portal
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -1006,7 +1011,7 @@ function RecommendationsContent() {
                               );
                             }
                           }}
-                          className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600"
                         >
                           <option value="">Track Status...</option>
                           {TRACKING_OPTIONS.map((opt) => (
@@ -1105,7 +1110,7 @@ function RecommendationsContent() {
                             }))
                           }
                           placeholder="Add a personal note (e.g., documents ready, referral needed)..."
-                          className="flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600"
                         />
                         <button
                           type="button"
@@ -1118,7 +1123,7 @@ function RecommendationsContent() {
                             );
                             showToast("Note saved", item.title, "success");
                           }}
-                          className="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+                          className="rounded-xl bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
                         >
                           Save Note
                         </button>
