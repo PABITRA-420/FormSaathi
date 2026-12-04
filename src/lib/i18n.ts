@@ -284,6 +284,7 @@ export const UI_TEXT = {
     ctxIncome: { en: "Income", hi: "आय", bn: "আয়" },
     ctxState: { en: "State", hi: "राज्य", bn: "রাজ্য" },
     ctxCategory: { en: "Category", hi: "श्रेणी", bn: "ক্যাটাগরি" },
+  },
   shell: {
     progress: { en: "Progress", hi: "प्रगति", bn: "অগ্রগতি" },
     signIn: { en: "Sign In", hi: "साइन इन", bn: "সাইন ইন" },
