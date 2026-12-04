@@ -577,7 +577,7 @@ export function generateAssistantReply(
     lower.includes("छात्रवृत्ति") ||
     lower.includes("বৃত্তি");
 
-  if (wantsScholarship && !course && !year && !inst && !income && !state) {
+  if (wantsScholarship) {
     if (!isSignedIn) {
       const demoHits = buildMatchedScholarshipsList(profile, lang);
       return {
@@ -1038,16 +1038,44 @@ export function buildMatchedScholarshipsList(
     }));
 }
 
-export function isAffirmativeReply(text: string): boolean {
+function matchesReplyPrefix(text: string, prefixes: string[]): boolean {
   const lower = text.trim().toLowerCase();
-  return ["yes", "yeah", "yep", "correct", "confirm", "right", "ok", "okay", "haan", "हाँ", "হ্যাঁ"].some(
-    (w) => lower === w || lower.startsWith(`${w} `)
+  return prefixes.some(
+    (w) =>
+      lower === w ||
+      lower.startsWith(`${w} `) ||
+      lower.startsWith(`${w},`) ||
+      lower.startsWith(`${w}.`) ||
+      lower.startsWith(`${w}!`)
   );
 }
 
+export function isAffirmativeReply(text: string): boolean {
+  return matchesReplyPrefix(text, [
+    "yes",
+    "yeah",
+    "yep",
+    "correct",
+    "confirm",
+    "right",
+    "ok",
+    "okay",
+    "haan",
+    "हाँ",
+    "হ্যাঁ",
+  ]);
+}
+
 export function isNegativeReply(text: string): boolean {
-  const lower = text.trim().toLowerCase();
-  return ["no", "nope", "wrong", "incorrect", "edit", "change", "nahi", "नहीं", "না"].some(
-    (w) => lower === w || lower.startsWith(`${w} `)
-  );
+  return matchesReplyPrefix(text, [
+    "no",
+    "nope",
+    "wrong",
+    "incorrect",
+    "edit",
+    "change",
+    "nahi",
+    "नहीं",
+    "না",
+  ]);
 }
