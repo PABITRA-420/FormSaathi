@@ -7,7 +7,7 @@ import { Award, CheckCircle2, Clock, Bookmark, ArrowRight, CalendarClock, Calend
 import { useApp } from "@/context/AppContext";
 import { SCHOLARSHIPS } from "@/lib/scholarships";
 import { buildGoogleCalendarUrl, downloadIcsFile, isValidIsoDate } from "@/lib/calendar";
-import { t, UI_TEXT } from "@/lib/i18n";
+import { t, tf, UI_TEXT } from "@/lib/i18n";
 
 function getRenewalDaysLeft(renewalDate?: string): number | null {
   if (!renewalDate) return null;
@@ -44,14 +44,14 @@ export default function ProgressPage() {
           {t(UI_TEXT.nav.progress, lang)}
         </h1>
         <p className="text-sm text-slate-600 mt-1">
-          Track your scholarship readiness, saved schemes, and recent milestones.
+          {t(UI_TEXT.progress.subtitle, lang)}
         </p>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white p-5 shadow-md">
-          <p className="text-xs text-indigo-100 font-medium">Overall Readiness</p>
+          <p className="text-xs text-indigo-100 font-medium">{t(UI_TEXT.progress.overallReadiness, lang)}</p>
           <p className="text-3xl font-extrabold mt-1">{overallProgress}%</p>
           <div className="mt-3 h-2 rounded-full bg-white/20 overflow-hidden">
             <div
@@ -62,7 +62,7 @@ export default function ProgressPage() {
         </div>
 
         <div className="rounded-3xl bg-white border border-indigo-100 p-5 shadow-xs">
-          <p className="text-xs text-slate-500 font-medium">Profile Completeness</p>
+          <p className="text-xs text-slate-500 font-medium">{t(UI_TEXT.progress.profileCompleteness, lang)}</p>
           <p className="text-3xl font-extrabold text-indigo-950 mt-1">
             {profileCompleteness}%
           </p>
@@ -70,12 +70,12 @@ export default function ProgressPage() {
             href="/profile"
             className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline"
           >
-            Update Profile <ArrowRight className="w-3.5 h-3.5" />
+            {t(UI_TEXT.progress.updateProfile, lang)} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         <div className="rounded-3xl bg-white border border-indigo-100 p-5 shadow-xs">
-          <p className="text-xs text-slate-500 font-medium">Documents Ready</p>
+          <p className="text-xs text-slate-500 font-medium">{t(UI_TEXT.progress.documentsReady, lang)}</p>
           <p className="text-3xl font-extrabold text-indigo-950 mt-1">
             {docProgress}%
           </p>
@@ -83,7 +83,7 @@ export default function ProgressPage() {
             href="/documents"
             className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline"
           >
-            Open Checklist <ArrowRight className="w-3.5 h-3.5" />
+            {t(UI_TEXT.progress.openChecklist, lang)} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
@@ -94,23 +94,23 @@ export default function ProgressPage() {
           <div>
             <h2 className="text-base font-bold text-indigo-950 flex items-center gap-2">
               <CalendarClock className="w-4 h-4 text-indigo-600" />
-              Application Status &amp; Renewal Tracker ({trackedItems.length})
+              {tf(UI_TEXT.progress.trackerTitle, lang, { count: trackedItems.length })}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Set next-year renewal dates for selected scholarships so you never lose 2nd-year payouts.
+              {t(UI_TEXT.progress.trackerSubtitle, lang)}
             </p>
           </div>
           <Link
             href="/scholarships"
             className="text-xs font-bold text-indigo-600 hover:underline self-start sm:self-auto"
           >
-            Track more scholarships →
+            {t(UI_TEXT.progress.trackMore, lang)}
           </Link>
         </div>
 
         {trackedItems.length === 0 ? (
           <p className="text-sm text-slate-500">
-            No applications tracked yet. Use &ldquo;Track Status&rdquo; on any scholarship or opportunity card to monitor progress and renewal windows.
+            {t(UI_TEXT.progress.noTracked, lang)}
           </p>
         ) : (
           <div className="space-y-3">
@@ -137,10 +137,10 @@ export default function ProgressPage() {
                           }`}
                         >
                           {daysLeft < 0
-                            ? `Renewal overdue (${Math.abs(daysLeft)}d)`
+                            ? tf(UI_TEXT.progress.renewalOverdue, lang, { days: Math.abs(daysLeft) })
                             : daysLeft === 0
-                            ? "Renewal due today"
-                            : `Renewal in ${daysLeft}d`}
+                            ? t(UI_TEXT.progress.renewalDueToday, lang)
+                            : tf(UI_TEXT.progress.renewalIn, lang, { days: daysLeft })}
                         </span>
                       )}
                     </div>
@@ -148,13 +148,13 @@ export default function ProgressPage() {
                       {item.opportunityTitle}
                     </p>
                     {item.notes && (
-                      <p className="text-xs text-slate-600">Note: {item.notes}</p>
+                      <p className="text-xs text-slate-600">{t(UI_TEXT.progress.notePrefix, lang)} {item.notes}</p>
                     )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <label className="flex items-center gap-1.5 text-xs text-slate-600">
-                      <span className="font-medium">Renewal Due:</span>
+                      <span className="font-medium">{t(UI_TEXT.progress.renewalDueLabel, lang)}</span>
                       <input
                         type="date"
                         value={item.renewalDate || ""}
@@ -226,12 +226,12 @@ export default function ProgressPage() {
         <section className="lg:col-span-6 rounded-3xl bg-white border border-indigo-100 p-6 shadow-xs space-y-4">
           <h2 className="text-base font-bold text-indigo-950 flex items-center gap-2">
             <Bookmark className="w-4 h-4 text-indigo-600" />
-            Saved Demo Scholarships ({savedItems.length})
+            {tf(UI_TEXT.progress.savedDemo, lang, { count: savedItems.length })}
           </h2>
 
           {savedItems.length === 0 ? (
             <p className="text-sm text-slate-500">
-              No scholarships saved yet. Browse scholarships and tap the bookmark icon.
+              {t(UI_TEXT.progress.noSaved, lang)}
             </p>
           ) : (
             <div className="space-y-3">
@@ -251,7 +251,7 @@ export default function ProgressPage() {
                     onClick={() => setSelectedScholarship(s)}
                     className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0"
                   >
-                    Open
+                    {t(UI_TEXT.progress.open, lang)}
                   </button>
                 </div>
               ))}
@@ -263,7 +263,7 @@ export default function ProgressPage() {
         <section className="lg:col-span-6 rounded-3xl bg-white border border-indigo-100 p-6 shadow-xs space-y-4">
           <h2 className="text-base font-bold text-indigo-950 flex items-center gap-2">
             <Clock className="w-4 h-4 text-violet-600" />
-            Recent Activity
+            {t(UI_TEXT.progress.recentActivity, lang)}
           </h2>
           <ul className="space-y-3">
             {activities.map((act) => (
@@ -299,12 +299,11 @@ export default function ProgressPage() {
           <div className="flex items-center gap-2">
             <Award className="w-5 h-5 text-amber-600" />
             <p className="text-base font-bold text-indigo-950">
-              Keep Going! Preparation Beats Last-Minute Rush
+              {t(UI_TEXT.progress.keepGoingTitle, lang)}
             </p>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-            Students who keep their income certificate, marksheet, and bonafide ready
-            complete official applications twice as fast.
+            {t(UI_TEXT.progress.keepGoingDesc, lang)}
           </p>
         </div>
       </div>

@@ -18,7 +18,7 @@ import {
   getDemoPlainLanguageSummary,
   PRE_APPLICATION_MISTAKES,
 } from "@/lib/scholarships/guidance";
-import { t, UI_TEXT } from "@/lib/i18n";
+import { t, tf, UI_TEXT } from "@/lib/i18n";
 
 export function ScholarshipModal() {
   const {
@@ -90,7 +90,7 @@ export function ScholarshipModal() {
 
           <button
             onClick={() => setSelectedScholarship(null)}
-            aria-label="Close modal"
+            aria-label={t(UI_TEXT.modal.closeModal, lang)}
             className="p-2 rounded-xl text-slate-500 hover:bg-indigo-50 hover:text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <X className="w-5 h-5" />
@@ -104,13 +104,13 @@ export function ScholarshipModal() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
           <div className="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
-            <p className="text-xs font-medium text-indigo-700">Estimated Support</p>
+            <p className="text-xs font-medium text-indigo-700">{t(UI_TEXT.modal.estimatedSupport, lang)}</p>
             <p className="text-base font-bold text-indigo-950 mt-0.5">
               {t(selectedScholarship.amountLabel, lang)}
             </p>
           </div>
           <div className="p-3.5 rounded-2xl bg-violet-50/70 border border-violet-100">
-            <p className="text-xs font-medium text-violet-700">Your Match</p>
+            <p className="text-xs font-medium text-violet-700">{t(UI_TEXT.modal.yourMatch, lang)}</p>
             <div className="flex items-center gap-2 mt-0.5">
               {eligibility.status === "eligible" ? (
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -119,10 +119,10 @@ export function ScholarshipModal() {
               )}
               <span className="text-base font-bold text-indigo-950">
                 {eligibility.status === "eligible"
-                  ? "Indicative Match (Demo)"
+                  ? t(UI_TEXT.modal.indicativeMatch, lang)
                   : eligibility.status === "partial"
-                  ? "Complete Profile to Check"
-                  : "Criteria Mismatch (Demo)"}
+                  ? t(UI_TEXT.modal.completeProfile, lang)
+                  : t(UI_TEXT.modal.criteriaMismatch, lang)}
               </span>
             </div>
           </div>
@@ -136,7 +136,7 @@ export function ScholarshipModal() {
         <div className="mt-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 p-4 space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-bold text-indigo-950 uppercase tracking-wide text-[11px]">
-              Plain-Language Summary
+              {t(UI_TEXT.modal.plainSummary, lang)}
             </h3>
             {docReadiness.totalCount > 0 && (
               <span
@@ -147,20 +147,26 @@ export function ScholarshipModal() {
                 }`}
               >
                 {docReadiness.isReady
-                  ? `Ready to Apply (${docReadiness.readyCount}/${docReadiness.totalCount} docs)`
-                  : `${docReadiness.readyCount}/${docReadiness.totalCount} Docs Ready`}
+                  ? tf(UI_TEXT.modal.readyToApply, lang, {
+                      ready: docReadiness.readyCount,
+                      total: docReadiness.totalCount,
+                    })
+                  : tf(UI_TEXT.modal.docsReady, lang, {
+                      ready: docReadiness.readyCount,
+                      total: docReadiness.totalCount,
+                    })}
               </span>
             )}
           </div>
           <ul className="space-y-1 text-slate-700">
             <li>
-              <strong className="text-indigo-950">How much you get:</strong> {summary3.howMuch}
+              <strong className="text-indigo-950">{t(UI_TEXT.eligibility.howMuch, lang)}</strong> {summary3.howMuch}
             </li>
             <li>
-              <strong className="text-indigo-950">Who qualifies:</strong> {summary3.whoQualifies}
+              <strong className="text-indigo-950">{t(UI_TEXT.eligibility.whoQualifies, lang)}</strong> {summary3.whoQualifies}
             </li>
             <li>
-              <strong className="text-indigo-950">Exact documents needed:</strong>{" "}
+              <strong className="text-indigo-950">{t(UI_TEXT.eligibility.exactDocs, lang)}</strong>{" "}
               {summary3.exactDocs.join(", ")}
             </li>
           </ul>
@@ -169,7 +175,7 @@ export function ScholarshipModal() {
         {eligibility.reasons.length > 0 && (
           <div className="mt-5">
             <h3 className="text-sm font-bold text-indigo-950 mb-2">
-              Eligibility Breakdown
+              {t(UI_TEXT.modal.eligibilityBreakdown, lang)}
             </h3>
             <ul className="space-y-1.5">
               {eligibility.reasons.map((r, idx) => (
@@ -185,7 +191,7 @@ export function ScholarshipModal() {
         <div className="mt-5">
           <h3 className="text-sm font-bold text-indigo-950 mb-2 flex items-center gap-2">
             <FileCheck2 className="w-4 h-4 text-indigo-600" />
-            Required Documents
+            {t(UI_TEXT.modal.requiredDocuments, lang)}
           </h3>
           <ul className="space-y-2">
             {selectedScholarship.requiredDocuments.map((doc) => (
@@ -202,7 +208,7 @@ export function ScholarshipModal() {
 
         <div className="mt-5">
           <h3 className="text-sm font-bold text-indigo-950 mb-2">
-            Guided Preparation Steps
+            {t(UI_TEXT.modal.guidedSteps, lang)}
           </h3>
           <ol className="space-y-2">
             {selectedScholarship.applicationSteps.map((step, idx) => (
@@ -220,7 +226,7 @@ export function ScholarshipModal() {
         <div className="mt-5 rounded-2xl bg-rose-50/70 border border-rose-200 p-4 space-y-2">
           <h3 className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
             <ShieldAlert className="w-4 h-4 text-rose-600" />
-            Before You Apply: Common Rejection Mistakes
+            {t(UI_TEXT.modal.commonMistakes, lang)}
           </h3>
           <ul className="space-y-1.5 text-xs text-rose-900/90">
             {PRE_APPLICATION_MISTAKES.slice(0, 3).map((m) => (
@@ -250,7 +256,7 @@ export function ScholarshipModal() {
               onClick={() => setSelectedScholarship(null)}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 shadow-md shadow-indigo-500/20 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              Prepare Documents
+              {t(UI_TEXT.modal.prepareDocuments, lang)}
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
