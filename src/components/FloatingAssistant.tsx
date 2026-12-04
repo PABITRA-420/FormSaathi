@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { AudioLines, MessageSquare, Maximize2 } from "lucide-react";
@@ -14,12 +14,24 @@ export function FloatingAssistant() {
   const {
     isChatOpen,
     setIsChatOpen,
+    selectedScholarship,
     isSpeaking,
     isAssistantTyping,
     messages,
     lang,
   } = useApp();
   const [isExpanded, setIsExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!isChatOpen || selectedScholarship) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsChatOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isChatOpen, selectedScholarship, setIsChatOpen]);
 
   // Dedicated full-height page already displays AssistantWidget inline
   if (pathname === "/assistant") return null;

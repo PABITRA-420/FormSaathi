@@ -23,7 +23,7 @@ import {
   Building2,
 } from "lucide-react";
 import { motion } from "motion/react";
-import { SPRING_SNAPPY } from "@/components/ui/Primitives";
+import { SelectMenu, SPRING_SNAPPY } from "@/components/ui/Primitives";
 import { useApp } from "@/context/AppContext";
 import {
   APPROVED_OUTBOUND_DIRECTORIES,
@@ -773,55 +773,64 @@ function OpportunitiesContent() {
             />
           </div>
 
-          <select
-            aria-label="India or Worldwide API scope"
-            value={countryScope}
-            onChange={(e) => setCountryScope(e.target.value as "IN" | "all")}
-            className="sm:col-span-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-[#131316] px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
-          >
-            <option value="IN">Accepts India (IN)</option>
-            <option value="all">Worldwide (All)</option>
-          </select>
+          <div className="sm:col-span-2">
+            <SelectMenu
+              fullWidth
+              size="sm"
+              ariaLabel="India or Worldwide API scope"
+              value={countryScope}
+              onChange={(next) => setCountryScope(next as "IN" | "all")}
+              options={[
+                { value: "IN", label: "Accepts India (IN)" },
+                { value: "all", label: "Worldwide (All)" },
+              ]}
+            />
+          </div>
 
-          <select
-            aria-label="Filter by work mode"
-            value={workModeFilter}
-            onChange={(e) => setWorkModeFilter(e.target.value as "all" | WorkMode)}
-            className="sm:col-span-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-[#131316] px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
-          >
-            <option value="all">All Work Modes</option>
-            <option value="On-site">On-site</option>
-            <option value="Hybrid">Hybrid</option>
-            <option value="Remote">Remote</option>
-          </select>
+          <div className="sm:col-span-2">
+            <SelectMenu
+              fullWidth
+              size="sm"
+              ariaLabel="Filter by work mode"
+              value={workModeFilter}
+              onChange={(next) => setWorkModeFilter(next as "all" | WorkMode)}
+              options={[
+                { value: "all", label: "All Work Modes" },
+                { value: "On-site", label: "On-site" },
+                { value: "Hybrid", label: "Hybrid" },
+                { value: "Remote", label: "Remote" },
+              ]}
+            />
+          </div>
 
-          <select
-            aria-label="Filter by location"
-            value={locationFilter}
-            onChange={(e) => setLocationFilter(e.target.value)}
-            className="sm:col-span-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-[#131316] px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
-          >
-            <option value="all">All Locations</option>
-            {locations.map((loc) => (
-              <option key={loc} value={loc}>
-                {loc}
-              </option>
-            ))}
-          </select>
+          <div className="sm:col-span-2">
+            <SelectMenu
+              fullWidth
+              size="sm"
+              ariaLabel="Filter by location"
+              value={locationFilter}
+              onChange={setLocationFilter}
+              options={[
+                { value: "all", label: "All Locations" },
+                ...locations.map((loc) => ({ value: loc, label: loc })),
+              ]}
+            />
+          </div>
 
-          <select
-            aria-label="Filter by source"
-            value={sourceFilter}
-            onChange={(e) => setSourceFilter(e.target.value)}
-            className="sm:col-span-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-[#131316] px-2.5 py-2 text-xs font-semibold text-zinc-950 dark:text-zinc-50"
-          >
-            <option value="all">All Sources</option>
-            {sourcesList.map((src) => (
-              <option key={src} value={src}>
-                {src}
-              </option>
-            ))}
-          </select>
+          <div className="sm:col-span-2">
+            <SelectMenu
+              fullWidth
+              size="sm"
+              align="right"
+              ariaLabel="Filter by source"
+              value={sourceFilter}
+              onChange={setSourceFilter}
+              options={[
+                { value: "all", label: "All Sources" },
+                ...sourcesList.map((src) => ({ value: src, label: src })),
+              ]}
+            />
+          </div>
 
           <button
             type="submit"

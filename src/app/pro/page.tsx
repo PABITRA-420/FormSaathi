@@ -13,6 +13,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { SelectMenu } from "@/components/ui/Primitives";
 import { t, tf, UI_TEXT } from "@/lib/i18n";
 
 export default function ProStudioPage() {
@@ -217,7 +218,7 @@ export default function ProStudioPage() {
                   type="text"
                   value={schemeName}
                   onChange={(e) => setSchemeName(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
               </div>
               <div>
@@ -228,7 +229,7 @@ export default function ProStudioPage() {
                   rows={2}
                   value={achievement}
                   onChange={(e) => setAchievement(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
               </div>
               <div>
@@ -239,7 +240,7 @@ export default function ProStudioPage() {
                   rows={2}
                   value={financialContext}
                   onChange={(e) => setFinancialContext(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -251,22 +252,25 @@ export default function ProStudioPage() {
                     type="text"
                     value={careerGoal}
                     onChange={(e) => setCareerGoal(e.target.value)}
-                    className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-teal-600"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
                     {t(UI_TEXT.pro.outputLanguage, lang)}
                   </label>
-                  <select
+                  <SelectMenu
+                    fullWidth
+                    size="sm"
+                    ariaLabel={t(UI_TEXT.pro.outputLanguage, lang)}
                     value={sopLang}
-                    onChange={(e) => setSopLang(e.target.value as "en" | "hi" | "bn")}
-                    className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 px-3 py-2 text-xs bg-white dark:bg-[#131316]"
-                  >
-                    <option value="en">English</option>
-                    <option value="hi">हिन्दी (Hindi)</option>
-                    <option value="bn">বাংলা (Bengali)</option>
-                  </select>
+                    onChange={(next) => setSopLang(next as "en" | "hi" | "bn")}
+                    options={[
+                      { value: "en", label: "English" },
+                      { value: "hi", label: "हिन्दी (Hindi)" },
+                      { value: "bn", label: "বাংলা (Bengali)" },
+                    ]}
+                  />
                 </div>
               </div>
             </div>

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { sanitizeRedirectPath } from "@/lib/supabase/redirect";
 
 const PROTECTED_PATHS = ["/profile", "/progress"];
 
@@ -43,15 +44,17 @@ export async function proxy(request: NextRequest) {
   if (isProtected && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.search = "";
+    loginUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);
   }
 
   if (pathname === "/login" && user) {
-    const profileUrl = request.nextUrl.clone();
-    profileUrl.pathname = "/profile";
-    profileUrl.search = "";
-    return NextResponse.redirect(profileUrl);
+    const destination = sanitizeRedirectPath(
+      request.nextUrl.searchParams.get("next"),
+      "/profile"
+    );
+    return NextResponse.redirect(new URL(destination, request.url));
   }
 
   return supabaseResponse;

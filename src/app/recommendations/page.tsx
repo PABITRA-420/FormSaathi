@@ -157,7 +157,7 @@ function getCategoryMeta(cat: UnifiedCategory) {
     case "competition":
       return {
         icon: Trophy,
-        iconBox: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 border-amber-100",
+        iconBox: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-800/60",
       };
     case "ambassador":
     case "fellowship":
@@ -168,14 +168,14 @@ function getCategoryMeta(cat: UnifiedCategory) {
     case "research":
       return {
         icon: FlaskConical,
-        iconBox: "bg-teal-50 dark:bg-teal-950/50 text-teal-600 border-teal-100",
+        iconBox: "bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 border-teal-100 dark:border-teal-800/60",
       };
     case "job":
     case "internship":
     default:
       return {
         icon: Briefcase,
-        iconBox: "bg-sky-50 text-sky-600 border-sky-100",
+        iconBox: "bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 border-sky-100 dark:border-sky-800/60",
       };
   }
 }
@@ -1179,6 +1179,12 @@ function RecommendationsContent() {
   );
 }
 
+function KeyedRecommendationsContent() {
+  const searchParams = useSearchParams();
+  const routeKey = `${searchParams.get("filter") || ""}:${searchParams.get("section") || ""}`;
+  return <RecommendationsContent key={routeKey} />;
+}
+
 export default function RecommendationsPage() {
   return (
     <Suspense
@@ -1188,7 +1194,7 @@ export default function RecommendationsPage() {
         </div>
       }
     >
-      <RecommendationsContent />
+      <KeyedRecommendationsContent />
     </Suspense>
   );
 }

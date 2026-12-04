@@ -29,6 +29,7 @@ import {
   PRE_APPLICATION_MISTAKES,
 } from "@/lib/scholarships/guidance";
 import { useApp } from "@/context/AppContext";
+import { SelectMenu } from "@/components/ui/Primitives";
 import { t, tf, UI_TEXT } from "@/lib/i18n";
 import { NormalizedScholarship, StudentProfile } from "@/types";
 
@@ -272,120 +273,105 @@ export default function HelpdeskPage() {
             <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
               {t(UI_TEXT.helpdesk.stateLabel, lang)}
             </label>
-            <select
+            <SelectMenu
+              fullWidth
+              size="md"
+              ariaLabel={t(UI_TEXT.helpdesk.stateLabel, lang)}
               value={deskProfile.state}
-              onChange={(e) =>
-                setDeskProfile((p) => ({ ...p, state: e.target.value }))
-              }
-              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 px-3 py-2 text-sm font-medium"
-            >
-              {STATE_OPTIONS.map((st) => (
-                <option key={st} value={st}>
-                  {st}
-                </option>
-              ))}
-            </select>
+              onChange={(next) => setDeskProfile((p) => ({ ...p, state: next }))}
+              options={STATE_OPTIONS.map((st) => ({ value: st, label: st }))}
+            />
           </div>
 
           <div>
             <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
               {t(UI_TEXT.helpdesk.courseLabel, lang)}
             </label>
-            <select
+            <SelectMenu
+              fullWidth
+              size="md"
+              ariaLabel={t(UI_TEXT.helpdesk.courseLabel, lang)}
               value={deskProfile.course}
-              onChange={(e) =>
-                setDeskProfile((p) => ({ ...p, course: e.target.value }))
-              }
-              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 px-3 py-2 text-sm font-medium"
-            >
-              {COURSE_OPTIONS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+              onChange={(next) => setDeskProfile((p) => ({ ...p, course: next }))}
+              options={COURSE_OPTIONS.map((c) => ({ value: c, label: c }))}
+            />
           </div>
 
           <div>
             <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
               {t(UI_TEXT.helpdesk.yearLabel, lang)}
             </label>
-            <select
+            <SelectMenu
+              fullWidth
+              size="md"
+              ariaLabel={t(UI_TEXT.helpdesk.yearLabel, lang)}
               value={deskProfile.year}
-              onChange={(e) =>
-                setDeskProfile((p) => ({ ...p, year: e.target.value }))
-              }
-              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 px-3 py-2 text-sm font-medium"
-            >
-              {YEAR_OPTIONS.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
+              onChange={(next) => setDeskProfile((p) => ({ ...p, year: next }))}
+              options={YEAR_OPTIONS.map((y) => ({ value: y, label: y }))}
+            />
           </div>
 
           <div>
             <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
               {t(UI_TEXT.helpdesk.incomeLabel, lang)}
             </label>
-            <select
+            <SelectMenu
+              fullWidth
+              size="md"
+              ariaLabel={t(UI_TEXT.helpdesk.incomeLabel, lang)}
               value={deskProfile.annualIncome}
-              onChange={(e) =>
-                setDeskProfile((p) => ({ ...p, annualIncome: e.target.value }))
+              onChange={(next) =>
+                setDeskProfile((p) => ({ ...p, annualIncome: next }))
               }
-              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 px-3 py-2 text-sm font-medium"
-            >
-              {INCOME_OPTIONS.map((inc) => (
-                <option key={inc.value} value={inc.value}>
-                  {inc.value}
-                </option>
-              ))}
-            </select>
+              options={INCOME_OPTIONS.map((inc) => ({
+                value: inc.value,
+                label: inc.value,
+              }))}
+            />
           </div>
 
           <div>
             <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
               {t(UI_TEXT.helpdesk.categoryLabel, lang)}
             </label>
-            <select
+            <SelectMenu
+              fullWidth
+              size="md"
+              ariaLabel={t(UI_TEXT.helpdesk.categoryLabel, lang)}
               value={deskProfile.category}
-              onChange={(e) =>
+              onChange={(next) =>
                 setDeskProfile((p) => ({
                   ...p,
-                  category: e.target.value as StudentProfile["category"],
+                  category: next as StudentProfile["category"],
                 }))
               }
-              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 px-3 py-2 text-sm font-medium"
-            >
-              {["General", "OBC", "SC", "ST", "EWS"].map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+              options={["General", "OBC", "SC", "ST", "EWS"].map((cat) => ({
+                value: cat,
+                label: cat,
+              }))}
+            />
           </div>
 
           <div>
             <label className="block text-xs font-bold text-zinc-950 dark:text-zinc-50 mb-1">
               {t(UI_TEXT.helpdesk.institutionLabel, lang)}
             </label>
-            <select
+            <SelectMenu
+              fullWidth
+              size="md"
+              ariaLabel={t(UI_TEXT.helpdesk.institutionLabel, lang)}
               value={deskProfile.institutionType}
-              onChange={(e) =>
+              onChange={(next) =>
                 setDeskProfile((p) => ({
                   ...p,
-                  institutionType: e.target.value as StudentProfile["institutionType"],
+                  institutionType: next as StudentProfile["institutionType"],
                 }))
               }
-              className="w-full rounded-xl border border-stone-200 dark:border-zinc-800 bg-[#faf9f6] dark:bg-zinc-900/70 px-3 py-2 text-sm font-medium"
-            >
-              {INSTITUTION_OPTIONS.map((inst) => (
-                <option key={inst} value={inst}>
-                  {inst}
-                </option>
-              ))}
-            </select>
+              options={INSTITUTION_OPTIONS.map((inst) => ({
+                value: inst,
+                label: inst,
+              }))}
+            />
           </div>
         </div>
 
